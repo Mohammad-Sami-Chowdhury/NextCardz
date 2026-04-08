@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --font-chirka: "Playfair Display", serif;
+  --font-outfit: "Outfit", sans-serif;
+}
+
+/* Add your custom scrollbar or other global styles here */
+html {
+  scroll-behavior: smooth;
+}

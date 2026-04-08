@@ -1,0 +1,17 @@
+export default function robots() {
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: [
+        '/otpverify',
+        '/reset-otp-verify',
+        '/profile', 
+        '/checkout',
+        '/request-reset-password',
+        '/reset-password',
+      ],
+    },
+    sitemap: 'https://www.nextcardz.com/sitemap.xml',
+  };
+}
