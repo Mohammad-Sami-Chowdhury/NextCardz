@@ -15,7 +15,7 @@ export default function App() {
     <Routes>
       <Route
         path="/"
-        element={<RedirectComponent to="https://nextcardz.com" />}
+        element={<RedirectComponent to="https://www.nextcardz.com" />}
       />
       <Route path="/:id" element={<VCard />} />
       <Route path="/admin" element={<AdminDashboard />} />

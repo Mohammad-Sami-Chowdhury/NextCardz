@@ -235,7 +235,9 @@ const VCard = () => {
 
       const res = await fetch(`${API_URL}/vcards/${vcardId}`, {
         method: "PUT",
-        headers: { Authorization: `Bearer ${editToken}` },
+        headers: {
+          Authorization: `Bearer ${editToken}`,
+        },
         body: formData,
       });
       const data = await res.json();
@@ -301,7 +303,7 @@ const VCard = () => {
     if (!window.confirm(`Remove ${type}?`)) return;
     const res = await fetch(
       `${API_URL}/vcards/${vcardId}/remove-image?type=${type}`,
-      { method: "DELETE", headers: { Authorization: `Bearer ${editToken}` } }
+      { method: "DELETE", headers: { Authorization: `Bearer ${editToken}` } },
     );
     if ((await res.json()).success) {
       if (type === "profile") {
