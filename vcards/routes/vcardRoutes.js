@@ -1,53 +1,47 @@
 const express = require("express");
 const router = express.Router();
 const upload = require("../middleware/uploadMiddleware");
-const { authMiddleware, adminMiddleware } = require("../middleware/authMiddleware");
-const { 
-  getVCard, 
-  createVCard, 
-  verifyPin, 
-  updateVCard, 
-  updateTheme, 
-  removeImage 
+const {
+  authMiddleware,
+  adminMiddleware,
+} = require("../middleware/authMiddleware");
+const {
+  getVCard,
+  verifyPin,
+  updateVCard,
+  updateTheme,
+  removeImage,
+  createVCard,
 } = require("../controllers/vcardController");
 
-// Public Access
+// পাবলিক এক্সেস
 router.get("/:id", getVCard);
-
-// PIN Verification
 router.post("/:id/verify-pin", verifyPin);
 
-// Theme Update
-router.patch("/:id/theme", updateTheme);
-
-// --- Protected Routes ---
-
-// Create VCard (Admin)
 router.post(
-  "/", 
-  authMiddleware, 
-  adminMiddleware, 
+  "/",
+  authMiddleware,
+  adminMiddleware,
   upload.fields([
-    { name: "profileImage", maxCount: 1 }, 
+    { name: "profileImage", maxCount: 1 },
     { name: "coverImage", maxCount: 1 },
-    { name: "cvFile", maxCount: 1 } // 🔥 FIX: Ensure this line exists
-  ]), 
-  createVCard
+    { name: "cvFile", maxCount: 1 },
+  ]),
+  createVCard,
 );
 
-// Update VCard (Edit Token)
 router.put(
-  "/:id", 
-  authMiddleware, 
+  "/:id",
+  authMiddleware,
   upload.fields([
-    { name: "profileImage", maxCount: 1 }, 
+    { name: "profileImage", maxCount: 1 },
     { name: "coverImage", maxCount: 1 },
-    { name: "cvFile", maxCount: 1 } // 🔥 FIX: Ensure this line exists
-  ]), 
-  updateVCard
+    { name: "cvFile", maxCount: 1 },
+  ]),
+  updateVCard,
 );
 
-// Remove File
+router.patch("/:id/theme", updateTheme);
 router.delete("/:id/remove-image", authMiddleware, removeImage);
 
 module.exports = router;

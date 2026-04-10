@@ -19,10 +19,14 @@ connectDB();
 // Middleware
 app.set("trust proxy", 1);
 app.use(helmet());
-app.use(cors({
+app.use(
+  cors({
     origin: [process.env.FRONTEND_URL, "http://localhost:5174"],
     credentials: true,
-}));
+    allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -38,10 +42,10 @@ app.use("/api/order", orderRoutes);
 
 // ✅ HEALTH ROUTE (সবার শেষে অথবা উপরে রাখা যায়)
 app.get("/health", (req, res) => {
-  res.json({ 
-    status: "ok", 
+  res.json({
+    status: "ok",
     message: "Server is healthy and running 🚀",
-    timestamp: new Date()
+    timestamp: new Date(),
   });
 });
 

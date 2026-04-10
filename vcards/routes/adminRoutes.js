@@ -1,6 +1,10 @@
 const express = require("express");
 const router = express.Router();
-const { getAllVCards, getStats, deleteVCard } = require("../controllers/adminController");
+const {
+  getAllVCards,
+  getStats,
+  deleteVCard,
+} = require("../controllers/adminController");
 
 router.get("/vcards", getAllVCards);
 router.get("/stats", getStats);

@@ -68,8 +68,6 @@ exports.deleteVCard = async (req, res) => {
   try {
     const vcard = await VCard.findById(req.params.id);
     if (!vcard) return res.status(404).json({ success: false, message: "VCard not found" });
-
-    // Cloudinary থেকে ছবি ডিলিট করা
     if (vcard.profileImage?.publicId) {
       await cloudinary.uploader.destroy(vcard.profileImage.publicId);
     }
@@ -77,7 +75,6 @@ exports.deleteVCard = async (req, res) => {
       await cloudinary.uploader.destroy(vcard.coverImage.publicId);
     }
 
-    // Soft Delete (isActive false) অথবা Hard Delete করতে চাইলে await vcard.deleteOne()
     vcard.isActive = false; 
     await vcard.save();
 
