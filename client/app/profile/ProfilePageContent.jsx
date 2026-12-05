@@ -60,7 +60,7 @@ function ProfileSkeleton() {
 }
 
 export default function ProfilePageContent() {
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const backendUrl = "";
   const router = useRouter();
   const { logout } = useAuth();
 

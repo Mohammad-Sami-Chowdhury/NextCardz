@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Navbar from "../../src/components/Navbar";
 
 export default function OTPVerifyPage() {
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const backendUrl = "";
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(60);
   const [canResend, setCanResend] = useState(false);

@@ -9,7 +9,7 @@ import Navbar from "../../src/components/Navbar";
 import Footer from "../../src/components/Footer";
 
 const CheckoutPage = () => {
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const backendUrl = "";
   const router = useRouter();
   const searchParams = useSearchParams();
   const productId = searchParams.get("productId");

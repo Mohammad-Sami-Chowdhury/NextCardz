@@ -7,7 +7,7 @@ import Navbar from "../../src/components/Navbar";
 import logo from "../../src/assets/logo-half.png";
 
 export default function ResetPassword() {
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const backendUrl = "";
   const [formData, setFormData] = useState({
     password: "",
     confirmPassword: "",

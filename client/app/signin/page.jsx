@@ -11,7 +11,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../../src/context/authContext";
 
 export default function SigninPage() {
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+  const backendUrl = "";
   const [formData, setFormData] = useState({
     email: "",
     password: "",
