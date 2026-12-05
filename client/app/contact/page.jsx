@@ -138,7 +138,7 @@ const ContactPage = () => {
     }
     setLoading(true);
     try {
-      const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+      const API_URL = "";
       const response = await fetch(`${API_URL}/api/contact/sendmessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
