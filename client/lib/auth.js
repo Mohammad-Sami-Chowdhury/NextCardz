@@ -32,9 +32,9 @@ async function syncLegacyProfile(user) {
     {
       $setOnInsert: {
         email: user.email.toLowerCase(),
-        firstName,
-        lastName,
-        phone: user.phone || "",
+        firstName: firstName || "User",
+        lastName: lastName || "Account",
+        phone: user.phone || "Not provided",
         password: await bcrypt.hash(randomBytes(32).toString("hex"), 10),
         profilePicture: user.profilePicture || user.image || "",
         bio: user.bio || "",
