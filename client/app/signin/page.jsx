@@ -45,7 +45,10 @@ export default function SigninPage() {
         toast.error(error.message || "Invalid email or password.");
         return;
       }
-      if (data?.twoFactorRedirect) return;
+      if (data?.twoFactorRedirect) {
+        router.replace("/two-factor");
+        return;
+      }
       if (data) {
         toast.success("Signin successful!");
         router.push("/");
