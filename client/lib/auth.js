@@ -129,15 +129,17 @@ export async function getAuth() {
                   model: "user",
                   where: [{ field: "id", value: pending.userId }],
                 });
-                const trustedSession =
-                  await ctx.context.internalAdapter.createSession(pending.userId);
 
-                if (trustedUser && trustedSession) {
-                  await setSessionCookie(ctx, {
-                    session: trustedSession,
-                    user: trustedUser,
-                  });
-                  return ctx.json({ success: true, trusted: true });
+                if (trustedUser) {
+                  const trustedSession =
+                    await ctx.context.internalAdapter.createSession(pending.userId);
+                  if (trustedSession) {
+                    await setSessionCookie(ctx, {
+                      session: trustedSession,
+                      user: trustedUser,
+                    });
+                    return ctx.json({ success: true, trusted: true });
+                  }
                 }
               }
             }
