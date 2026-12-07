@@ -39,6 +39,12 @@ export default function TwoFactorPage() {
             throw new Error(result?.message || "This sign-in challenge has expired.");
           }
           window.history.replaceState({}, "", "/two-factor");
+          if (result.trusted) {
+            toast.success("Trusted device recognized. Sign-in complete.");
+            router.replace("/");
+            router.refresh();
+            return;
+          }
           setOAuthChallengeReady(true);
         })
         .catch((error) => {
