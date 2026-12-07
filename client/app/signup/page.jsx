@@ -9,7 +9,6 @@ import toast from "react-hot-toast";
 import { Check, Eye, EyeOff, X } from "lucide-react";
 
 export default function SignupPage() {
-  const backendUrl = "";
   const router = useRouter();
 
   const [formData, setFormData] = useState({
