@@ -141,7 +141,7 @@ export default function OTPVerifyPage() {
 
   if (isVerified) {
     return (
-      <div className="relative min-h-screen flex items-center justify-center bg-black overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
+      <div className="auth-page auth-otp relative min-h-screen flex items-center justify-center bg-black overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
         <Navbar />
         <div className="absolute inset-0">
           {stars.map((star) => (
@@ -160,7 +160,7 @@ export default function OTPVerifyPage() {
             ></div>
           ))}
         </div>
-        <div className="relative z-10 w-full max-w-[95%] sm:max-w-md mx-auto p-4 sm:p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
+        <div className="auth-card relative z-10 w-full max-w-[95%] sm:max-w-md mx-auto p-4 sm:p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
           <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-gray-800 to-gray-900 flex items-center justify-center">
             <svg
               className="w-8 h-8 sm:w-10 sm:h-10 text-gray-300"
