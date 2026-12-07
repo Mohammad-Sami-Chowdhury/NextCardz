@@ -86,14 +86,14 @@ export default function RequestPasswordReset() {
 
       <div className="auth-card relative z-10 w-full my-10 max-w-2xl mx-4 p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
         <div className="text-center mb-10">
-          <div className="w-24 h-24 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-gray-800 to-gray-900 flex items-center justify-center shadow-lg border border-white/10">
+          <div className="w-24 h-24 mx-auto mb-4 rounded-2xl bg-neutral-800 flex items-center justify-center shadow-lg border border-white/10">
             <img
               src={logo.src}
               alt="Logo"
               className="w-16 h-16 object-contain"
             />
           </div>
-          <h2 className="text-3xl sm:text-5xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent mb-3 tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-bold text-white mb-3 tracking-tight">
             Enter Your Password
           </h2>
           <p className="text-gray-500 text-lg">Join our premium community</p>
@@ -118,7 +118,7 @@ export default function RequestPasswordReset() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-4 bg-gradient-to-r from-gray-800 to-gray-900 hover:from-gray-700 hover:to-gray-800 disabled:from-gray-900 disabled:to-gray-900 text-white rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-[1.02] disabled:scale-100 shadow-2xl hover:shadow-gray-700/20 border border-gray-700/50 flex items-center justify-center gap-3 group disabled:cursor-not-allowed"
+            className="w-full py-4 bg-neutral-800 hover:bg-neutral-700 disabled:bg-neutral-900 text-white rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-[1.02] disabled:scale-100 shadow-2xl hover:shadow-gray-700/20 border border-gray-700/50 flex items-center justify-center gap-3 group disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <>
