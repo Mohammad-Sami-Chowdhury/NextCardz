@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Navbar from "../../src/components/Navbar";
+import Link from "next/link";
 import { Edit, Home, LogOut, User, UserPen, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -171,9 +172,14 @@ export default function ProfilePageContent() {
     fetchOrders();
   }, [activeTab, backendUrl]);
 
-  const handleLogout = () => {
-    logout();
-    router.push("/");
+  const handleLogout = async () => {
+    try {
+      await logout();
+      router.push("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast.error("Unable to sign out. Please try again.");
+    }
   };
 
   const handleImageUpload = (e) => {
@@ -423,7 +429,10 @@ export default function ProfilePageContent() {
       <div className="relative z-10 container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <Navbar />
-          <div className="grid grid-cols-1 mt-20 lg:grid-cols-4 gap-8 lg:mb-20">
+          <div className="mt-20 flex justify-end">
+            <Link href="/security" className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-gray-200 hover:bg-white/10 transition-colors">Account security</Link>
+          </div>
+          <div className="grid grid-cols-1 mt-5 lg:grid-cols-4 gap-8 lg:mb-20">
             <div className="lg:col-span-1">
               <div className="bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5 p-6">
                 <div className="text-center mb-6">
