@@ -129,15 +129,16 @@ export default function SignupPage() {
       formDataToSend.append("addresses", JSON.stringify(addresses));
       if (profileImage) formDataToSend.append("profilePicture", profileImage);
 
-      const response = await fetch(`${backendUrl}/api/auth/signup`, {
+      const response = await fetch("/api/auth/register", {
         method: "POST",
         body: formDataToSend,
       });
       const result = await response.json();
 
       if (response.ok) {
-        localStorage.setItem("email", formData.email);
+        localStorage.setItem("email", formData.email.trim().toLowerCase());
         localStorage.setItem("otpPending", "true");
+        toast.success("Verification code sent to your email.");
         router.push("/otpverify");
       } else {
         toast.error(result.message || "Signup failed!");
