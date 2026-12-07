@@ -80,6 +80,7 @@ export async function getAuth() {
     }),
     twoFactor({
       issuer: "NextCardz",
+      allowPasswordless: true,
       otpOptions: {
         async sendOTP({ user, otp }) {
           await sendVerificationEmail(user.email, otp);
