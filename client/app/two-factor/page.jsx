@@ -13,7 +13,7 @@ export default function TwoFactorPage() {
   const [useBackupCode, setUseBackupCode] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [trustDevice, setTrustDevice] = useState(false);
-  const [oauthChallengeReady, setOAuthChallengeReady] = useState(true);
+  const [oauthChallengeReady, setOAuthChallengeReady] = useState(false);
   const [oauthChallengeError, setOAuthChallengeError] = useState("");
   const challengeActivationStarted = useRef(false);
 
@@ -59,6 +59,8 @@ export default function TwoFactorPage() {
       router.replace("/signin");
       return;
     }
+
+    setOAuthChallengeReady(true);
 
     if (!isSessionPending && session?.user) {
       router.replace("/");
