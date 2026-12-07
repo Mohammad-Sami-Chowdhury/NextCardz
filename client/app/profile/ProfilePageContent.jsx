@@ -108,15 +108,9 @@ export default function ProfilePageContent() {
     const fetchUser = async () => {
       if (typeof window === "undefined") return;
 
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        setLoading(false);
-        return;
-      }
       try {
         const res = await fetch(`${backendUrl}/api/auth/profile`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
         });
         if (!res.ok) throw new Error("Failed to fetch user");
         const data = await res.json();
@@ -147,14 +141,12 @@ export default function ProfilePageContent() {
   useEffect(() => {
     const fetchOrders = async () => {
       if (typeof window === "undefined") return;
-      const token = localStorage.getItem("token");
-
-      if (!token || activeTab !== "orders") return;
+      if (activeTab !== "orders") return;
 
       setOrdersLoading(true);
       try {
         const res = await fetch(`${backendUrl}/api/orders`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
         });
 
         if (!res.ok) throw new Error("Failed to fetch orders");
@@ -249,7 +241,6 @@ export default function ProfilePageContent() {
 
   const handleSave = async () => {
     try {
-      const token = localStorage.getItem("token");
       const formData = new FormData();
 
       // Append basic fields
@@ -271,7 +262,7 @@ export default function ProfilePageContent() {
 
       const res = await fetch(`${backendUrl}/api/auth/profile`, {
         method: "PUT",
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
         body: formData,
       });
 
