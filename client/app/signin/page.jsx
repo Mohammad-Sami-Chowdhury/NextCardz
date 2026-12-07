@@ -71,6 +71,10 @@ export default function SigninPage() {
         return;
       }
 
+      if (data?.twoFactorRedirect) {
+        return;
+      }
+
       if (data) {
         toast.success("Signin successful!");
         router.push("/");
