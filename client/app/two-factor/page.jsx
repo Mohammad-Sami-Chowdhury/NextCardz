@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import Navbar from "../../src/components/Navbar";
@@ -8,7 +8,19 @@ import { authClient } from "../../lib/auth-client.js";
 
 export default function TwoFactorPage() {
   const router = useRouter();
+  const { data: session, isPending: isSessionPending } = authClient.useSession();
   const [code, setCode] = useState("");
+
+  useEffect(() => {
+    // Google accounts without 2FA arrive here after OAuth as well. They already
+    // have a full session, so send them on without showing a challenge form.
+    if (!isSessionPending && session?.user) {
+      router.replace("/");
+      router.refresh();
+    }
+  }, [isSessionPending, session?.user, router]);
+
+  if (!isSessionPending && session?.user) return null;
   const [useBackupCode, setUseBackupCode] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -54,7 +66,7 @@ export default function TwoFactorPage() {
         </div>
         <h1 className="text-center text-3xl font-bold">Two-factor verification</h1>
         <p className="mt-3 text-center text-sm leading-6 text-gray-400">
-          Enter the code from your authenticator app to finish signing in. You can also use a one-time email code if that method is enabled.
+          Enter the code from your authenticator app to finish signing in, or use one of your backup codes.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
