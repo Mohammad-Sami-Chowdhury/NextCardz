@@ -2,6 +2,8 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { admin, emailOTP, twoFactor } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
+import { createAuthMiddleware } from "better-auth/api";
+import { deleteSessionCookie } from "better-auth/cookies";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
@@ -117,6 +119,81 @@ export async function getAuth() {
     ].filter(Boolean),
     socialProviders,
     plugins,
+    hooks: {
+      // Better Auth's built-in 2FA hook only covers credential sign-in routes.
+      // Apply the same pending-challenge flow to Google OAuth callbacks.
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/callback/:id" || ctx.params?.id !== "google") {
+          return;
+        }
+
+        const pendingSession = ctx.context.newSession;
+        if (!pendingSession?.user?.twoFactorEnabled) return;
+
+        const userId = pendingSession.user.id;
+        const twoFactorRecord = await ctx.context.adapter.findOne({
+          model: "twoFactor",
+          where: [{ field: "userId", value: userId }],
+        });
+
+        // Fail closed: an enabled account must have a verified TOTP record.
+        // Never leave the OAuth-created session active if the challenge cannot
+        // be established.
+        deleteSessionCookie(ctx, true);
+        await ctx.context.internalAdapter.deleteSession(
+          pendingSession.session.token
+        );
+        ctx.context.setNewSession(null);
+
+        if (!twoFactorRecord || twoFactorRecord.verified === false) {
+          throw new Error(
+            "Two-factor authentication is enabled but no verified authenticator is available."
+          );
+        }
+
+        const maxAge = 10 * 60;
+        const expiresAt = new Date(Date.now() + maxAge * 1000);
+        const identifier = `2fa-${randomBytes(20).toString("hex")}`;
+        const challengeCookie = ctx.context.createAuthCookie("two_factor", {
+          maxAge,
+        });
+
+        const challenge =
+          await ctx.context.internalAdapter.createVerificationValue({
+            value: userId,
+            identifier,
+            expiresAt,
+          });
+
+        if (!challenge) {
+          throw new Error("Unable to create the two-factor challenge.");
+        }
+
+        // The built-in TOTP and backup-code verifiers consume this per-challenge
+        // attempt counter. Creating it here keeps OAuth verification on the
+        // same rate-limited verification path as password sign-in.
+        const attemptCounter =
+          await ctx.context.internalAdapter.createVerificationValue({
+            value: "0",
+            identifier: `2fa-attempts-${identifier}`,
+            expiresAt,
+          });
+
+        if (!attemptCounter) {
+          await ctx.context.internalAdapter.deleteVerificationByIdentifier(
+            identifier
+          );
+          throw new Error("Unable to initialize two-factor verification.");
+        }
+
+        await ctx.setSignedCookie(
+          challengeCookie.name,
+          identifier,
+          ctx.context.secret,
+          challengeCookie.attributes
+        );
+      }),
+    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
@@ -138,24 +215,6 @@ export async function getAuth() {
       }),
     },
     user: {
-      // Do not let Google OAuth silently bypass an already-enabled 2FA policy.
-      // Better Auth's built-in 2FA challenge covers credential sign-ins, not OAuth.
-      validateUserInfo: async ({ user, source }) => {
-        if (source?.oauth?.providerId !== "google" || !user?.email) return;
-
-        const existingUser = await database.collection("user").findOne(
-          { email: user.email.trim().toLowerCase() },
-          { projection: { twoFactorEnabled: 1 } }
-        );
-
-        if (existingUser?.twoFactorEnabled) {
-          return {
-            error: "two_factor_required",
-            errorDescription:
-              "Two-factor authentication is enabled for this account. Sign in with your email and password to complete verification.",
-          };
-        }
-      },
       additionalFields: {
         firstName: { type: "string", required: false, input: true },
         lastName: { type: "string", required: false, input: true },
