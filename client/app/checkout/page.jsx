@@ -35,38 +35,64 @@ const CheckoutPage = () => {
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedUserData = localStorage.getItem("userData");
-      if (storedUserData) {
-        const parsedUser = JSON.parse(storedUserData);
-        setUserData(parsedUser);
+    let cancelled = false;
 
-        // ২. ইউজারের ডিফল্ট অ্যাড্রেস থাকলে তা স্টেটে সেট করা হচ্ছে
-        if (parsedUser.addresses?.[0]) {
-          const addr = parsedUser.addresses[0];
-          setFormData((prev) => ({
-            ...prev,
-            road: addr.road || "",
-            city: addr.city || "",
-            postalCode: addr.postalCode || "",
+    const loadCheckoutUser = async () => {
+      try {
+        const response = await fetch("/api/auth/profile", {
+          credentials: "include",
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          router.push("/signin");
+          return;
+        }
+
+        const result = await response.json();
+        const profile = result.user || result;
+
+        if (cancelled) return;
+
+        setUserData(profile);
+
+        if (profile.addresses?.[0]) {
+          const address = profile.addresses[0];
+          setFormData((previous) => ({
+            ...previous,
+            road: address.road || "",
+            city: address.city || "",
+            postalCode: address.postalCode || "",
           }));
         }
-      } else {
-        router.push("/signin");
+      } catch (error) {
+        console.error("Checkout profile lookup failed:", error);
+        if (!cancelled) router.push("/signin");
       }
-    }
+    };
+
+    loadCheckoutUser();
 
     if (productId) {
       fetch(`${backendUrl}/api/products/${productId}`)
-        .then((res) => res.json())
-        .then((data) => setProduct(data))
-        .catch((err) => {
-          console.error(err);
-          toast.error("Failed to load product");
+        .then((response) => {
+          if (!response.ok) throw new Error("Product not found");
+          return response.json();
+        })
+        .then((data) => {
+          if (!cancelled) setProduct(data);
+        })
+        .catch((error) => {
+          console.error(error);
+          if (!cancelled) toast.error("Failed to load product");
         });
     } else {
       router.push("/404");
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [productId, backendUrl, router]);
 
   // ৩. ইনপুট হ্যান্ডলার ফাংশন
