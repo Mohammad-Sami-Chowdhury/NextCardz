@@ -161,7 +161,7 @@ export default function OTPVerifyPage() {
           ))}
         </div>
         <div className="auth-card relative z-10 w-full max-w-[95%] sm:max-w-md mx-auto p-4 sm:p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-gray-800 to-gray-900 flex items-center justify-center">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-neutral-800 flex items-center justify-center">
             <svg
               className="w-8 h-8 sm:w-10 sm:h-10 text-gray-300"
               fill="none"
@@ -176,7 +176,7 @@ export default function OTPVerifyPage() {
               />
             </svg>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent mb-3">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">
             Verification Successful!
           </h2>
           <p className="text-gray-400 mb-8">
@@ -185,7 +185,7 @@ export default function OTPVerifyPage() {
           </p>
           <button
             onClick={() => router.push("/signin")}
-            className="w-full py-4 bg-gradient-to-r from-gray-800 to-gray-900 hover:from-gray-700 hover:to-gray-800 text-white rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-[1.02] border border-gray-700/50"
+            className="w-full py-4 bg-neutral-800 hover:from-gray-700 hover:to-gray-800 text-white rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-[1.02] border border-gray-700/50"
           >
             Sign In
           </button>
@@ -196,7 +196,7 @@ export default function OTPVerifyPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-black overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
+    <div className="auth-page auth-otp relative min-h-screen flex items-center justify-center bg-black overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
       <div className="absolute inset-0">
         {stars.map((star) => (
           <div
@@ -215,7 +215,7 @@ export default function OTPVerifyPage() {
         ))}
       </div>
 
-      <div className="relative z-10 w-full max-w-[95%] sm:max-w-md mx-auto p-4 sm:p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
+      <div className="auth-card relative z-10 w-full max-w-[95%] sm:max-w-md mx-auto p-4 sm:p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
         <div className="text-center mb-8">
           <h2 className="text-4xl font-bold text-white mb-3">Verify OTP</h2>
           <p className="text-gray-500 mb-2">
@@ -258,7 +258,7 @@ export default function OTPVerifyPage() {
           <button
             type="submit"
             disabled={isVerifying || otp.join("").length !== 6}
-            className="w-full py-3 bg-gradient-to-r from-gray-800 to-gray-900 hover:from-gray-700 hover:to-gray-800 text-white rounded-2xl font-bold transition-all duration-300 transform hover:scale-[1.02]"
+            className="w-full py-3 bg-neutral-800 hover:from-gray-700 hover:to-gray-800 text-white rounded-2xl font-bold transition-all duration-300 transform hover:scale-[1.02]"
           >
             {isVerifying ? "Verifying..." : "Verify OTP"}
           </button>
