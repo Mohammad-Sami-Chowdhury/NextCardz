@@ -185,7 +185,7 @@ export default function OTPVerifyPage() {
           </p>
           <button
             onClick={() => router.push("/signin")}
-            className="w-full py-4 bg-neutral-800 hover:from-gray-700 hover:to-gray-800 text-white rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-[1.02] border border-gray-700/50"
+            className="w-full py-4 bg-neutral-800 hover:bg-neutral-700 text-white rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-[1.02] border border-gray-700/50"
           >
             Sign In
           </button>
@@ -258,7 +258,7 @@ export default function OTPVerifyPage() {
           <button
             type="submit"
             disabled={isVerifying || otp.join("").length !== 6}
-            className="w-full py-3 bg-neutral-800 hover:from-gray-700 hover:to-gray-800 text-white rounded-2xl font-bold transition-all duration-300 transform hover:scale-[1.02]"
+            className="w-full py-3 bg-neutral-800 hover:bg-neutral-700 text-white rounded-2xl font-bold transition-all duration-300 transform hover:scale-[1.02]"
           >
             {isVerifying ? "Verifying..." : "Verify OTP"}
           </button>
