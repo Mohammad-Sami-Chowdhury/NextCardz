@@ -102,7 +102,7 @@ export default function SigninPage() {
   };
 
   return (
-    <div className="bg-black">
+    <div className="auth-page auth-signin bg-black">
       <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
         <Navbar />
         <div className="absolute inset-0">
@@ -127,7 +127,7 @@ export default function SigninPage() {
           ))}
         </div>
 
-        <div className="relative z-10 w-full lg:mb-0 mb-10 lg:mt-[80px] mt-[100px] max-w-2xl mx-4 p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
+        <div className="auth-card relative z-10 w-full lg:mb-0 mb-10 lg:mt-[80px] mt-[100px] max-w-2xl mx-4 p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
           <div className="text-center mb-10">
             <div className="w-24 h-24 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-gray-800 to-gray-900 flex items-center justify-center shadow-lg border border-white/10">
               <img
