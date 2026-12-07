@@ -43,6 +43,7 @@ async function syncLegacyProfile(user) {
         joinDate: new Date(user.createdAt || Date.now()).toISOString(),
         addresses: Array.isArray(user.addresses) ? user.addresses : [],
         isVerified: Boolean(user.emailVerified),
+        role: user.role === "admin" ? "admin" : "user",
         updatedAt: new Date(),
       },
       $setOnInsert: {
