@@ -132,8 +132,8 @@ export async function getAuth() {
     },
     user: {
       additionalFields: {
-        firstName: { type: "string", required: true, input: true },
-        lastName: { type: "string", required: true, input: true },
+        firstName: { type: "string", required: false, input: true },
+        lastName: { type: "string", required: false, input: true },
         phone: { type: "string", required: false, input: true },
         profilePicture: { type: "string", required: false, input: true },
         bio: { type: "string", required: false, input: true },
@@ -163,9 +163,6 @@ export async function getAuth() {
       },
     },
     advanced: {
-      database: {
-        generateId: false,
-      },
       cookiePrefix: "nextcardz",
     },
   });
