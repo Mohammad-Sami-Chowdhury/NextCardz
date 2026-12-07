@@ -31,12 +31,12 @@ html { scroll-behavior: smooth; }
 .auth-page::before,
 .profile-page::before { content: none !important; }
 
-.auth-page > .absolute.inset-0,
+.auth-page .absolute.inset-0,
 .profile-page > .absolute.inset-0,
-.auth-page > .absolute.top-20,
-.auth-page > .absolute.bottom-20,
-.auth-page > .absolute.top-1\/4,
-.auth-page > .absolute.bottom-1\/4 { display: none !important; }
+.auth-page .absolute.top-20,
+.auth-page .absolute.bottom-20,
+.auth-page .absolute.top-1\/4,
+.auth-page .absolute.bottom-1\/4 { display: none !important; }
 
 .auth-card {
   width: min(calc(100% - 2rem), 31rem);
