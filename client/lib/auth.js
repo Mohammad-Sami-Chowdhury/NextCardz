@@ -30,12 +30,11 @@ async function syncLegacyProfile(user) {
   await User.collection.updateOne(
     { _id: new Types.ObjectId(user.id) },
     {
-      $setOnInsert: {
+      $set: {
         email: user.email.toLowerCase(),
         firstName: firstName || "User",
         lastName: lastName || "Account",
         phone: user.phone || "Not provided",
-        password: await bcrypt.hash(randomBytes(32).toString("hex"), 10),
         profilePicture: user.profilePicture || user.image || "",
         bio: user.bio || "",
         company: user.company || "",
@@ -44,8 +43,11 @@ async function syncLegacyProfile(user) {
         joinDate: new Date(user.createdAt || Date.now()).toISOString(),
         addresses: Array.isArray(user.addresses) ? user.addresses : [],
         isVerified: Boolean(user.emailVerified),
-        createdAt: user.createdAt || new Date(),
         updatedAt: new Date(),
+      },
+      $setOnInsert: {
+        password: await bcrypt.hash(randomBytes(32).toString("hex"), 10),
+        createdAt: user.createdAt || new Date(),
       },
     },
     { upsert: true }
@@ -127,6 +129,7 @@ export async function getAuth() {
         banned: false,
         banReason: null,
         banExpires: null,
+        twoFactorEnabled: false,
         ...additionalFields,
         id,
       }),
@@ -157,6 +160,11 @@ export async function getAuth() {
                   : "user",
             },
           }),
+          after: async (user) => {
+            await syncLegacyProfile(user);
+          },
+        },
+        update: {
           after: async (user) => {
             await syncLegacyProfile(user);
           },
