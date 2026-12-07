@@ -54,6 +54,7 @@ Do not run the apply command against production until the dry-run output has bee
 - Google OAuth when credentials are configured
 - Admin/user roles through Better Auth's admin plugin
 - TOTP two-factor authentication and one-time backup codes
+- The built-in two-factor challenge currently applies to email/password sign-ins. Better Auth does not automatically enforce this challenge for Google OAuth sign-ins; a separate custom challenge flow is required if that policy is needed.
 - Active session listing and revocation
 - Cookie-based sessions; legacy JWT/localStorage authentication endpoints are removed
 
