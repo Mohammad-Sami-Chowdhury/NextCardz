@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import Navbar from "../../src/components/Navbar";
 import logo from "../../src/assets/logo-half.png";
+import { authClient } from "../../lib/auth-client.js";
 
 export default function ResetPassword() {
-  const backendUrl = "";
   const [formData, setFormData] = useState({
     password: "",
     confirmPassword: "",
@@ -43,39 +43,39 @@ export default function ResetPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const email = localStorage.getItem("resetEmail");
+    const otp = localStorage.getItem("resetOtp");
 
-    if (!email) {
-      toast.error("Email not found. Please restart password reset.");
+    if (!email || !otp) {
+      toast.error("Your reset code is missing. Please restart password reset.");
       router.push("/request-reset-password");
       return;
     }
-
     if (formData.password !== formData.confirmPassword) {
-      return setError("Passwords do not match!");
+      setError("Passwords do not match!");
+      return;
+    }
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
     }
 
     try {
       setIsSubmitting(true);
-      const res = await fetch(`${backendUrl}/api/auth/reset-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          newPassword: formData.password,
-        }),
+      const { error } = await authClient.emailOtp.resetPassword({
+        email,
+        otp,
+        password: formData.password,
       });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        toast.success("Password reset successful!");
-        localStorage.removeItem("resetEmail");
-        localStorage.removeItem("otpPending");
-        localStorage.removeItem("otpVerified");
-        router.push("/signin");
-      } else {
-        setError(data.message || "Failed to reset password.");
+      if (error) {
+        setError(error.message || "Failed to reset password.");
+        return;
       }
+      toast.success("Password reset successful!");
+      localStorage.removeItem("resetEmail");
+      localStorage.removeItem("resetOtp");
+      localStorage.removeItem("otpPending");
+      localStorage.removeItem("otpVerified");
+      router.push("/signin");
     } catch (err) {
       console.error(err);
       setError("Server error. Try again later.");
