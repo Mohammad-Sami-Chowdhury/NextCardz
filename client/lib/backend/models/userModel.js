@@ -34,6 +34,7 @@ const userSchema = new mongoose.Schema(
     resetOtp: { type: String },
     resetOtpExpiry: { type: Date },
     isVerified: { type: Boolean, default: false },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
   },
   { timestamps: true }
 );
