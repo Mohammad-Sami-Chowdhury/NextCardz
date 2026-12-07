@@ -4,9 +4,9 @@ import React, { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import Navbar from "../../src/components/Navbar";
+import { authClient } from "../../lib/auth-client.js";
 
 export default function OTPVerifyPage() {
-  const backendUrl = "";
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(60);
   const [canResend, setCanResend] = useState(false);
@@ -76,26 +76,21 @@ export default function OTPVerifyPage() {
     }
 
     setIsVerifying(true);
-
     try {
-      const response = await fetch(`${backendUrl}/api/auth/verify-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp: otpString }),
+      const { error } = await authClient.emailOtp.verifyEmail({
+        email,
+        otp: otpString,
       });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success("Email Verified Successfully!");
-        setIsVerified(true);
-        localStorage.removeItem("email");
-        localStorage.removeItem("otpPending");
-      } else {
-        toast.error(data.message || "Invalid OTP");
+      if (error) {
+        toast.error(error.message || "Invalid or expired OTP.");
         setOtp(["", "", "", "", "", ""]);
-        inputRefs.current[0].focus();
+        inputRefs.current[0]?.focus();
+        return;
       }
+      toast.success("Email verified successfully!");
+      setIsVerified(true);
+      localStorage.removeItem("email");
+      localStorage.removeItem("otpPending");
     } catch (err) {
       console.error(err);
       toast.error("Server error. Try again later.");
@@ -107,23 +102,20 @@ export default function OTPVerifyPage() {
   const handleResend = async () => {
     const email = localStorage.getItem("email");
     if (!email) return;
-
     try {
-      const response = await fetch(`${backendUrl}/api/auth/resend-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+      const { error } = await authClient.emailOtp.sendVerificationOtp({
+        email,
+        type: "email-verification",
       });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success(data.message);
-        setTimer(60);
-        setCanResend(false);
-        setOtp(["", "", "", "", "", ""]);
-        inputRefs.current[0].focus();
+      if (error) {
+        toast.error(error.message || "Unable to resend the code.");
+        return;
       }
+      toast.success("Verification code sent again.");
+      setTimer(60);
+      setCanResend(false);
+      setOtp(["", "", "", "", "", ""]);
+      inputRefs.current[0]?.focus();
     } catch (err) {
       console.error(err);
       toast.error("Server error. Try again later.");
