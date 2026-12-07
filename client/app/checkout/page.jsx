@@ -143,7 +143,7 @@ const CheckoutPage = () => {
     try {
       const response = await fetch(`${backendUrl}/api/orders/upload`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        credentials: "include",
         body: uploadFormData,
       });
       const result = await response.json();
@@ -174,10 +174,8 @@ const CheckoutPage = () => {
       return;
     }
     setLoading(true);
-    const userId = localStorage.getItem("userId");
     try {
       const orderData = {
-        userId: userId,
         items: cartItems,
         totalAmount: product.price,
         shippingAddress: {
@@ -195,8 +193,8 @@ const CheckoutPage = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
+        credentials: "include",
         body: JSON.stringify(orderData),
       });
 
