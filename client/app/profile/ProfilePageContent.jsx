@@ -10,48 +10,10 @@ import Footer from "../../src/components/Footer";
 import { useAuth } from "../../src/context/authContext";
 
 function ProfileSkeleton() {
-  const [stars, setStars] = useState([]);
 
-  useEffect(() => {
-    const starArray = [];
-    for (let i = 0; i < 150; i++) {
-      const size = Math.random() * 2 + 1;
-      starArray.push({
-        id: i,
-        top: Math.random() * 100 + "%",
-        left: Math.random() * 100 + "%",
-        size: size + "px",
-        duration: Math.random() * 8 + 5 + "s",
-        delay: Math.random() * 5 + "s",
-        opacity: Math.random() * 0.8 + 0.2,
-      });
-    }
-    // Random decorative stars are initialized after hydration to avoid SSR mismatches.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStars(starArray);
-  }, []);
 
   return (
     <div className="relative min-h-screen bg-black text-white overflow-hidden flex items-center justify-center">
-      <div className="absolute inset-0">
-        {stars.map((star) => (
-          <div
-            key={star.id}
-            className="absolute bg-white rounded-full animate-star"
-            style={{
-              top: star.top,
-              left: star.left,
-              width: star.size,
-              height: star.size,
-              animationDuration: star.duration,
-              animationDelay: star.delay,
-              opacity: star.opacity,
-            }}
-          ></div>
-        ))}
-      </div>
-      <div className="absolute top-20 -left-20 w-96 h-96 bg-purple-900/5 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-20 -right-20 w-96 h-96 bg-blue-900/5 rounded-full blur-3xl animate-pulse delay-1000"></div>
       <div className="relative z-10 container mx-auto px-4 py-8 w-full max-w-7xl">
         <div className="grid grid-cols-1 mt-20 gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
           <div className="lg:col-span-1 bg-gray-900/50 h-96 rounded-3xl animate-pulse"></div>
@@ -87,27 +49,8 @@ export default function ProfilePageContent() {
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const fileInputRef = useRef(null);
-  const [stars, setStars] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const starArray = [];
-    for (let i = 0; i < 150; i++) {
-      const size = Math.random() * 2 + 1;
-      starArray.push({
-        id: i,
-        top: Math.random() * 100 + "%",
-        left: Math.random() * 100 + "%",
-        size: size + "px",
-        duration: Math.random() * 8 + 5 + "s",
-        delay: Math.random() * 5 + "s",
-        opacity: Math.random() * 0.8 + 0.2,
-      });
-    }
-    // Random decorative stars are initialized after hydration to avoid SSR mismatches.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStars(starArray);
-  }, []);
 
 
 
@@ -415,23 +358,6 @@ export default function ProfilePageContent() {
 
   return (
     <div className="profile-page relative min-h-screen bg-black overflow-hidden">
-      <div className="absolute inset-0">
-        {stars.map((star) => (
-          <div
-            key={star.id}
-            className="absolute bg-white rounded-full animate-star"
-            style={{
-              top: star.top,
-              left: star.left,
-              width: star.size,
-              height: star.size,
-              animationDuration: star.duration,
-              animationDelay: star.delay,
-              opacity: star.opacity,
-            }}
-          ></div>
-        ))}
-      </div>
       <div className="relative z-10 container mx-auto px-4 py-8">
         <div className="mx-auto max-w-7xl">
           <Navbar />
@@ -722,7 +648,6 @@ export default function ProfilePageContent() {
         </div>
         <Footer />
       </div>
-      <style>{`.animate-star { animation: starMove 3s infinite ease-in-out; } @keyframes starMove { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.8; } }`}</style>
     </div>
   );
 }
