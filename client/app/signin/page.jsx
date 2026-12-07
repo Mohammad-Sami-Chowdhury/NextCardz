@@ -64,7 +64,7 @@ export default function SigninPage() {
 
   const handleGoogleSignIn = async () => {
     try {
-      const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/" });
+      const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/two-factor" });
       if (error) toast.error(error.message || "Google sign-in failed.");
     } catch (error) {
       console.error("Google sign-in error:", error);
