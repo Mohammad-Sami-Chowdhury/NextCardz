@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import Navbar from "../../src/components/Navbar";
@@ -13,6 +13,8 @@ export default function SecurityPage() {
   const [totpURI, setTotpURI] = useState("");
   const [backupCodes, setBackupCodes] = useState([]);
   const [isBusy, setIsBusy] = useState(false);
+  const [sessions, setSessions] = useState([]);
+  const [sessionsLoading, setSessionsLoading] = useState(true);
 
   const totpSecret = useMemo(() => {
     if (!totpURI) return "";
@@ -24,6 +26,65 @@ export default function SecurityPage() {
   }, [totpURI]);
 
   const enabled = Boolean(session?.user?.twoFactorEnabled);
+
+  const loadSessions = async () => {
+    setSessionsLoading(true);
+    try {
+      const { data, error } = await authClient.listSessions();
+      if (error) {
+        toast.error(error.message || "Unable to load active sessions.");
+        return;
+      }
+      setSessions(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Session list error:", error);
+      toast.error("Unable to load active sessions.");
+    } finally {
+      setSessionsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (session?.user) loadSessions();
+    else if (!isPending) setSessionsLoading(false);
+  }, [session?.user?.id, isPending]);
+
+  const handleRevokeSession = async (token) => {
+    setIsBusy(true);
+    try {
+      const { error } = await authClient.revokeSession({ token });
+      if (error) {
+        toast.error(error.message || "Unable to revoke this session.");
+        return;
+      }
+      toast.success("Session revoked.");
+      await loadSessions();
+      await refetch();
+    } catch (error) {
+      console.error(error);
+      toast.error("Unable to revoke this session.");
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleRevokeOtherSessions = async () => {
+    setIsBusy(true);
+    try {
+      const { error } = await authClient.revokeOtherSessions();
+      if (error) {
+        toast.error(error.message || "Unable to revoke other sessions.");
+        return;
+      }
+      toast.success("Other sessions signed out.");
+      await loadSessions();
+    } catch (error) {
+      console.error(error);
+      toast.error("Unable to revoke other sessions.");
+    } finally {
+      setIsBusy(false);
+    }
+  };
 
   const handleEnable = async (event) => {
     event.preventDefault();
@@ -198,6 +259,48 @@ export default function SecurityPage() {
                 {isBusy ? "Updating..." : "Disable two-factor authentication"}
               </button>
             </form>
+          )}
+        </div>
+
+        <div className="mt-8 rounded-2xl border border-white/10 bg-black/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Active sessions</h2>
+              <p className="mt-1 text-sm text-gray-500">Review browsers signed in to your account and revoke sessions you do not recognize.</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleRevokeOtherSessions}
+              disabled={isBusy || sessions.length <= 1}
+              className="rounded-lg border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/10 disabled:opacity-40"
+            >
+              Sign out other sessions
+            </button>
+          </div>
+          {sessionsLoading ? (
+            <p className="mt-5 text-sm text-gray-500">Loading sessions...</p>
+          ) : sessions.length === 0 ? (
+            <p className="mt-5 text-sm text-gray-500">No active sessions found.</p>
+          ) : (
+            <div className="mt-5 space-y-3">
+              {sessions.map((item) => (
+                <div key={item.token} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <div className="min-w-0">
+                    <p className="break-all text-sm font-medium text-gray-200">{item.userAgent || "Unknown browser or device"}</p>
+                    <p className="mt-1 text-xs text-gray-500">Created {item.createdAt ? new Date(item.createdAt).toLocaleString() : "date unavailable"}</p>
+                    <p className="mt-1 text-xs text-gray-500">Expires {item.expiresAt ? new Date(item.expiresAt).toLocaleString() : "date unavailable"}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRevokeSession(item.token)}
+                    disabled={isBusy}
+                    className="rounded-lg border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/10 disabled:opacity-40"
+                  >
+                    Revoke
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
