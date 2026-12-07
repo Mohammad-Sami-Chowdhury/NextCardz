@@ -198,14 +198,14 @@ export default function SignupPage() {
 
       <div className="auth-card relative z-10 w-full mt-[150px] mb-10 max-w-5xl mx-4 p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
         <div className="text-center mb-10">
-          <div className="w-24 h-24 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-gray-800 to-gray-900 flex items-center justify-center shadow-lg border border-white/10">
+          <div className="w-24 h-24 mx-auto mb-4 rounded-2xl bg-neutral-800 flex items-center justify-center shadow-lg border border-white/10">
             <img
               src={logo.src || logo}
               alt="Logo"
               className="w-16 h-16 object-contain"
             />
           </div>
-          <h2 className="lg:text-5xl text-xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent mb-3 tracking-tight">
+          <h2 className="lg:text-5xl text-xl font-bold text-white mb-3 tracking-tight">
             Create Account
           </h2>
           <p className="text-gray-500 text-lg">Join our premium community</p>
@@ -371,7 +371,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-4 bg-gradient-to-r from-gray-800 to-gray-900 text-white rounded-2xl font-bold"
+            className="w-full py-4 bg-neutral-800 text-white rounded-2xl font-bold"
           >
             {isSubmitting ? "Creating..." : "Create Account"}
           </button>
