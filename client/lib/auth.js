@@ -116,6 +116,7 @@ export async function getAuth() {
       process.env.NEXT_PUBLIC_APP_URL,
     ].filter(Boolean),
     socialProviders,
+    plugins,
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
