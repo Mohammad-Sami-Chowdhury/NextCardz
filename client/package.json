@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "auth:migrate:legacy": "node scripts/migrate-legacy-users.js"
+    "auth:migrate:legacy": "node scripts/migrate-legacy-users.js",
+    "lint:auth": "eslint \"app/signin/page.jsx\" \"app/signup/page.jsx\" \"app/otpverify/page.jsx\" \"app/request-reset-password/page.jsx\" \"app/reset-otp-verify/page.jsx\" \"app/reset-password/page.jsx\" \"app/security/page.jsx\" \"app/two-factor/page.jsx\" \"app/profile/ProfilePageContent.jsx\" \"app/checkout/page.jsx\" \"app/api/auth/[...all]/route.js\" \"app/api/auth/register/route.js\" \"app/api/auth/profile/route.js\" \"app/api/orders/route.js\" \"app/api/orders/[id]/route.js\" \"app/api/orders/upload/route.js\" \"lib/auth.js\" \"lib/auth-client.js\" \"lib/backend/auth.js\" \"lib/backend/models/userModel.js\" \"src/context/authContext.jsx\" \"scripts/migrate-legacy-users.js\""
   },
   "dependencies": {
     "axios": "^1.13.2",
