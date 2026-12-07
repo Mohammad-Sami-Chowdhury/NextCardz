@@ -273,9 +273,13 @@ export async function getAuth() {
         );
         if (!existingUser?.twoFactorEnabled) return;
 
+        const challengeCollection = database.collection("oauth2faChallenges");
+        const now = new Date();
+        await challengeCollection.deleteMany({ expiresAt: { $lte: now } });
+
         const identifier = `oauth-2fa-${randomBytes(24).toString("hex")}`;
-        const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-        await database.collection("oauth2faChallenges").insertOne({
+        const expiresAt = new Date(now.getTime() + 10 * 60 * 1000);
+        await challengeCollection.insertOne({
           identifier,
           userId: existingUser._id.toString(),
           expiresAt,
