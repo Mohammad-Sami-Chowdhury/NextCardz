@@ -16,11 +16,7 @@ export const authClient = createAuthClient({
     adminClient(),
     emailOTPClient(),
     twoFactorClient({
-      onTwoFactorRedirect() {
-        if (typeof window !== "undefined") {
-          window.location.assign("/two-factor");
-        }
-      },
+      twoFactorPage: "/two-factor",
     }),
   ],
 });
