@@ -6,9 +6,9 @@ import logo from "../../src/assets/logo-half.png";
 import Navbar from "../../src/components/Navbar";
 import toast from "react-hot-toast";
 import Link from "next/link";
+import { authClient } from "../../lib/auth-client.js";
 
 export default function RequestPasswordReset() {
-  const backendUrl = "";
   const [formData, setFormData] = useState({
     email: "",
   });
@@ -41,30 +41,19 @@ export default function RequestPasswordReset() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-
     try {
-      const res = await fetch(`${backendUrl}/api/auth/request-reset`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: formData.email }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        toast.success("OTP sent to your email!");
-        if (typeof window !== "undefined") {
-          localStorage.setItem("resetEmail", formData.email);
-        }
-        router.push("/reset-otp-verify");
-      } else {
-        toast.error(data.message || "Failed to send OTP.");
+      const email = formData.email.trim().toLowerCase();
+      const { error } = await authClient.emailOtp.requestPasswordReset({ email });
+      if (error) {
+        toast.error(error.message || "Unable to request a password reset.");
+        return;
       }
-    } catch (err) {
-      console.error(err);
-      toast.error("Something went wrong.");
+      localStorage.setItem("resetEmail", email);
+      toast.success("Password reset code sent to your email.");
+      router.push("/reset-otp-verify");
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
