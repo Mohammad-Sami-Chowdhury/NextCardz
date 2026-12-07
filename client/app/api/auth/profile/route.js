@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 function publicUser(user) {
   return {
-    id: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email,
+    id: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role || "user",
     phone: user.phone, profilePicture: user.profilePicture, addresses: user.addresses,
     company: user.company, position: user.position, website: user.website, bio: user.bio,
     joinDate: user.joinDate, isVerified: user.isVerified,
