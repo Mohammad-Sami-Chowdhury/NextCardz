@@ -90,6 +90,25 @@ export default function ProfilePageContent() {
   const [stars, setStars] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    const starArray = [];
+    for (let i = 0; i < 150; i++) {
+      const size = Math.random() * 2 + 1;
+      starArray.push({
+        id: i,
+        top: Math.random() * 100 + "%",
+        left: Math.random() * 100 + "%",
+        size: size + "px",
+        duration: Math.random() * 8 + 5 + "s",
+        delay: Math.random() * 5 + "s",
+        opacity: Math.random() * 0.8 + 0.2,
+      });
+    }
+    // Random decorative stars are initialized after hydration to avoid SSR mismatches.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStars(starArray);
+  }, []);
+
 
 
   useEffect(() => {
