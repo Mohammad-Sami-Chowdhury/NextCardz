@@ -150,7 +150,7 @@ export default function ResetOtpVerify() {
       <div className="absolute bottom-1/4 -right-20 w-72 h-72 bg-blue-900/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
 
       <div className="auth-card relative z-10 w-full max-w-[95%] sm:max-w-md mx-auto p-4 sm:p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
-        <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-gray-800 to-gray-900 flex items-center justify-center">
+        <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-neutral-800 flex items-center justify-center">
           <svg
             className="w-8 h-8 sm:w-10 sm:h-10 text-gray-300"
             fill="none"
@@ -166,7 +166,7 @@ export default function ResetOtpVerify() {
           </svg>
         </div>
         <div className="text-center mb-6 sm:mb-8">
-          <h2 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent mb-2 sm:mb-3">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-2 sm:mb-3">
             Verify OTP
           </h2>
           <p className="text-sm sm:text-base text-gray-500 mb-2">
@@ -217,7 +217,7 @@ export default function ResetOtpVerify() {
           <button
             type="submit"
             disabled={isVerifying || otp.join("").length !== 6}
-            className="w-full py-3 sm:py-4 bg-gradient-to-r from-gray-800 to-gray-900 text-white rounded-2xl font-bold transition-all duration-300 transform hover:scale-[1.02]"
+            className="w-full py-3 sm:py-4 bg-neutral-800 text-white rounded-2xl font-bold transition-all duration-300 transform hover:scale-[1.02]"
           >
             {isVerifying ? "Verifying..." : "Verify OTP"}
           </button>
