@@ -10,24 +10,18 @@ import Footer from "../../src/components/Footer";
 import { useAuth } from "../../src/context/authContext";
 
 function ProfileSkeleton() {
-  const [stars, setStars] = useState([]);
-
-  useEffect(() => {
-    const starArray = [];
-    for (let i = 0; i < 150; i++) {
-      const size = Math.random() * 2 + 1;
-      starArray.push({
-        id: i,
-        top: Math.random() * 100 + "%",
-        left: Math.random() * 100 + "%",
-        size: size + "px",
-        duration: Math.random() * 8 + 5 + "s",
-        delay: Math.random() * 5 + "s",
-        opacity: Math.random() * 0.8 + 0.2,
-      });
-    }
-    setStars(starArray);
-  }, []);
+  const [stars] = useState(() => Array.from({ length: 150 }, (_, id) => {
+    const size = Math.random() * 2 + 1;
+    return {
+      id,
+      top: Math.random() * 100 + "%",
+      left: Math.random() * 100 + "%",
+      size: size + "px",
+      duration: Math.random() * 8 + 5 + "s",
+      delay: Math.random() * 5 + "s",
+      opacity: Math.random() * 0.8 + 0.2,
+    };
+  }));
 
   return (
     <div className="relative min-h-screen bg-black overflow-hidden flex items-center justify-center">
@@ -85,25 +79,21 @@ export default function ProfilePageContent() {
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const fileInputRef = useRef(null);
-  const [stars, setStars] = useState([]);
+  const [stars] = useState(() => Array.from({ length: 150 }, (_, id) => {
+    const size = Math.random() * 2 + 1;
+    return {
+      id,
+      top: Math.random() * 100 + "%",
+      left: Math.random() * 100 + "%",
+      size: size + "px",
+      duration: Math.random() * 8 + 5 + "s",
+      delay: Math.random() * 5 + "s",
+      opacity: Math.random() * 0.8 + 0.2,
+    };
+  }));
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const starArray = [];
-    for (let i = 0; i < 150; i++) {
-      const size = Math.random() * 2 + 1;
-      starArray.push({
-        id: i,
-        top: Math.random() * 100 + "%",
-        left: Math.random() * 100 + "%",
-        size: size + "px",
-        duration: Math.random() * 8 + 5 + "s",
-        delay: Math.random() * 5 + "s",
-        opacity: Math.random() * 0.8 + 0.2,
-      });
-    }
-    setStars(starArray);
-  }, []);
+
 
   useEffect(() => {
     const fetchUser = async () => {
