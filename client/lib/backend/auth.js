@@ -19,3 +19,20 @@ export async function getUserFromRequest(request) {
 export function unauthorized() {
   return Response.json({ message: "Not authorized" }, { status: 401 });
 }
+
+
+export async function getAdminFromRequest(request) {
+  try {
+    const auth = await getAuth();
+    const session = await auth.api.getSession({ headers: request.headers });
+    if (session?.user?.role !== "admin") return null;
+    return session.user;
+  } catch (error) {
+    console.error("Admin session lookup failed:", error?.message || error);
+    return null;
+  }
+}
+
+export function forbidden() {
+  return Response.json({ message: "Forbidden" }, { status: 403 });
+}
