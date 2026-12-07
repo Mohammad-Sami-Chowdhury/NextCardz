@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "auth:migrate:legacy": "node scripts/migrate-legacy-users.js"
   },
   "dependencies": {
     "axios": "^1.13.2",
