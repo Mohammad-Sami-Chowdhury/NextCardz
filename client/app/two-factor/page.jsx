@@ -24,7 +24,7 @@ export default function TwoFactorPage() {
     try {
       const result = useBackupCode
         ? await authClient.twoFactor.verifyBackupCode({ code: value })
-        : await authClient.twoFactor.verifyOtp({ code: value });
+        : await authClient.twoFactor.verifyTotp({ code: value, trustDevice: true });
 
       if (result.error) {
         toast.error(result.error.message || "Verification failed.");
@@ -54,12 +54,12 @@ export default function TwoFactorPage() {
         </div>
         <h1 className="text-center text-3xl font-bold">Two-factor verification</h1>
         <p className="mt-3 text-center text-sm leading-6 text-gray-400">
-          Enter the code from your authenticator app to finish signing in.
+          Enter the code from your authenticator app to finish signing in. You can also use a one-time email code if that method is enabled.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <label className="block text-sm font-medium text-gray-300" htmlFor="two-factor-code">
-            {useBackupCode ? "Backup code" : "Authentication code"}
+            {useBackupCode ? "Backup code" : "Authenticator code"}
           </label>
           <input
             id="two-factor-code"
