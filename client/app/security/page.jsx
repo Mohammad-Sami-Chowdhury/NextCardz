@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import Navbar from "../../src/components/Navbar";
@@ -27,7 +27,7 @@ export default function SecurityPage() {
 
   const enabled = Boolean(session?.user?.twoFactorEnabled);
 
-  const loadSessions = async () => {
+  const loadSessions = useCallback(async () => {
     setSessionsLoading(true);
     try {
       const { data, error } = await authClient.listSessions();
@@ -42,12 +42,12 @@ export default function SecurityPage() {
     } finally {
       setSessionsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (session?.user) loadSessions();
     else if (!isPending) setSessionsLoading(false);
-  }, [session?.user?.id, isPending]);
+  }, [session?.user?.id, isPending, loadSessions]);
 
   const handleRevokeSession = async (token) => {
     setIsBusy(true);
