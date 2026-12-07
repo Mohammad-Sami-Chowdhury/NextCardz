@@ -52,11 +52,22 @@ export default function SigninPage() {
       });
 
       if (error) {
-        const message =
-          error.status === 403
-            ? "Please verify your email address first."
-            : error.message || "Invalid email or password.";
-        toast.error(message);
+        if (error.status === 403) {
+          const { error: otpError } = await authClient.emailOtp.sendVerificationOtp({
+            email: formData.email.trim().toLowerCase(),
+            type: "email-verification",
+          });
+          if (otpError) {
+            toast.error(otpError.message || "Please verify your email address.");
+            return;
+          }
+          localStorage.setItem("email", formData.email.trim().toLowerCase());
+          localStorage.setItem("otpPending", "true");
+          toast.success("A verification code has been sent to your email.");
+          router.push("/otpverify");
+          return;
+        }
+        toast.error(error.message || "Invalid email or password.");
         return;
       }
 
