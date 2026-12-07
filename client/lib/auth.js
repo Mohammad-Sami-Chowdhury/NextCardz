@@ -2,8 +2,8 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { admin, emailOTP, twoFactor } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
-import { createAuthMiddleware } from "better-auth/api";
-import { deleteSessionCookie } from "better-auth/cookies";
+import { createAuthEndpoint } from "better-auth/api";
+import { z } from "zod";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
@@ -67,6 +67,72 @@ export async function getAuth() {
     throw new Error("MongoDB connection is not ready for Better Auth.");
   }
 
+  const oauthTwoFactorPlugin = {
+    id: "oauth-two-factor-challenge",
+    endpoints: {
+      activateOAuthTwoFactorChallenge: createAuthEndpoint(
+        "/two-factor/oauth-challenge",
+        {
+          method: "POST",
+          body: z.object({ challengeId: z.string().min(1) }),
+        },
+        async (ctx) => {
+          const now = new Date();
+          const challenges = database.collection("oauth2faChallenges");
+          const pending = await challenges.findOne({
+            identifier: ctx.body.challengeId,
+            expiresAt: { $gt: now },
+            usedAt: { $exists: false },
+          });
+
+          if (!pending?.userId) {
+            return ctx.json({ success: false, message: "Challenge expired or invalid." });
+          }
+
+          const claimed = await challenges.updateOne(
+            { _id: pending._id, usedAt: { $exists: false }, expiresAt: { $gt: now } },
+            { $set: { usedAt: now } }
+          );
+          if (claimed.modifiedCount !== 1) {
+            return ctx.json({ success: false, message: "Challenge has already been used." });
+          }
+
+          const maxAge = 10 * 60;
+          const expiresAt = pending.expiresAt;
+          const identifier = `2fa-${randomBytes(20).toString("hex")}`;
+          const challenge = await ctx.context.internalAdapter.createVerificationValue({
+            value: pending.userId,
+            identifier,
+            expiresAt,
+          });
+          if (!challenge) {
+            return ctx.json({ success: false, message: "Unable to initialize verification." });
+          }
+
+          const attemptCounter = await ctx.context.internalAdapter.createVerificationValue({
+            value: "0",
+            identifier: `2fa-attempts-${identifier}`,
+            expiresAt,
+          });
+          if (!attemptCounter) {
+            await ctx.context.internalAdapter.deleteVerificationByIdentifier(identifier);
+            return ctx.json({ success: false, message: "Unable to initialize verification." });
+          }
+
+          const challengeCookie = ctx.context.createAuthCookie("two_factor", { maxAge });
+          await ctx.setSignedCookie(
+            challengeCookie.name,
+            identifier,
+            ctx.context.secret,
+            challengeCookie.attributes
+          );
+
+          return ctx.json({ success: true });
+        }
+      ),
+    },
+  };
+
   const plugins = [
     admin({ defaultRole: "user" }),
     emailOTP({
@@ -87,6 +153,13 @@ export async function getAuth() {
     twoFactor({
       issuer: "NextCardz",
       allowPasswordless: true,
+      twoFactorCookieMaxAge: 10 * 60,
+      trustDeviceMaxAge: 30 * 24 * 60 * 60,
+      accountLockout: {
+        enabled: true,
+        maxFailedAttempts: 10,
+        durationSeconds: 15 * 60,
+      },
       otpOptions: {
         async sendOTP({ user, otp }) {
           await sendVerificationEmail(user.email, otp);
@@ -94,6 +167,7 @@ export async function getAuth() {
       },
     }),
     nextCookies(),
+    oauthTwoFactorPlugin,
   ];
 
   const googleClientId = process.env.GOOGLE_CLIENT_ID;
@@ -119,81 +193,6 @@ export async function getAuth() {
     ].filter(Boolean),
     socialProviders,
     plugins,
-    hooks: {
-      // Better Auth's built-in 2FA hook only covers credential sign-in routes.
-      // Apply the same pending-challenge flow to Google OAuth callbacks.
-      after: createAuthMiddleware(async (ctx) => {
-        if (ctx.path !== "/callback/:id" || ctx.params?.id !== "google") {
-          return;
-        }
-
-        const pendingSession = ctx.context.newSession;
-        if (!pendingSession?.user?.twoFactorEnabled) return;
-
-        const userId = pendingSession.user.id;
-        const twoFactorRecord = await ctx.context.adapter.findOne({
-          model: "twoFactor",
-          where: [{ field: "userId", value: userId }],
-        });
-
-        // Fail closed: an enabled account must have a verified TOTP record.
-        // Never leave the OAuth-created session active if the challenge cannot
-        // be established.
-        deleteSessionCookie(ctx, true);
-        await ctx.context.internalAdapter.deleteSession(
-          pendingSession.session.token
-        );
-        ctx.context.setNewSession(null);
-
-        if (!twoFactorRecord || twoFactorRecord.verified === false) {
-          throw new Error(
-            "Two-factor authentication is enabled but no verified authenticator is available."
-          );
-        }
-
-        const maxAge = 10 * 60;
-        const expiresAt = new Date(Date.now() + maxAge * 1000);
-        const identifier = `2fa-${randomBytes(20).toString("hex")}`;
-        const challengeCookie = ctx.context.createAuthCookie("two_factor", {
-          maxAge,
-        });
-
-        const challenge =
-          await ctx.context.internalAdapter.createVerificationValue({
-            value: userId,
-            identifier,
-            expiresAt,
-          });
-
-        if (!challenge) {
-          throw new Error("Unable to create the two-factor challenge.");
-        }
-
-        // The built-in TOTP and backup-code verifiers consume this per-challenge
-        // attempt counter. Creating it here keeps OAuth verification on the
-        // same rate-limited verification path as password sign-in.
-        const attemptCounter =
-          await ctx.context.internalAdapter.createVerificationValue({
-            value: "0",
-            identifier: `2fa-attempts-${identifier}`,
-            expiresAt,
-          });
-
-        if (!attemptCounter) {
-          await ctx.context.internalAdapter.deleteVerificationByIdentifier(
-            identifier
-          );
-          throw new Error("Unable to initialize two-factor verification.");
-        }
-
-        await ctx.setSignedCookie(
-          challengeCookie.name,
-          identifier,
-          ctx.context.secret,
-          challengeCookie.attributes
-        );
-      }),
-    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
@@ -215,6 +214,31 @@ export async function getAuth() {
       }),
     },
     user: {
+      // Google OAuth for 2FA-enabled accounts is stopped before Better Auth
+      // creates a session. The opaque challenge is completed on /two-factor.
+      validateUserInfo: async ({ user, source }) => {
+        if (source?.oauth?.providerId !== "google" || !user?.email) return;
+
+        const existingUser = await database.collection("user").findOne(
+          { email: user.email.trim().toLowerCase() },
+          { projection: { _id: 1, twoFactorEnabled: 1 } }
+        );
+        if (!existingUser?.twoFactorEnabled) return;
+
+        const identifier = `oauth-2fa-${randomBytes(24).toString("hex")}`;
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+        await database.collection("oauth2faChallenges").insertOne({
+          identifier,
+          userId: existingUser._id.toString(),
+          expiresAt,
+          createdAt: new Date(),
+        });
+
+        return {
+          error: `two_factor_required_${identifier}`,
+          errorDescription: "Complete two-factor verification to finish signing in.",
+        };
+      },
       additionalFields: {
         firstName: { type: "string", required: false, input: true },
         lastName: { type: "string", required: false, input: true },
