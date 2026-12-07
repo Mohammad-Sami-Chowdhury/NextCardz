@@ -7,9 +7,6 @@ on:
     paths:
       - "client/package.json"
       - "client/package-lock.json"
-      - "client/lib/auth.js"
-      - "client/lib/auth-client.js"
-      - "client/app/api/auth/**"
 
 permissions:
   contents: write
