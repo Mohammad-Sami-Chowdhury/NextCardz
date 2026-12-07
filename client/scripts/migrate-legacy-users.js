@@ -37,7 +37,10 @@ try {
   let ready = 0;
   let skipped = 0;
   const conflicts = [];
+  const candidates = [];
 
+  // Complete the preflight before writing anything. This prevents a partial
+  // migration if one account already exists in Better Auth.
   for (const legacy of sourceUsers) {
     const email = String(legacy.email || "").trim().toLowerCase();
     if (!email || !legacy.password) {
@@ -45,64 +48,69 @@ try {
       continue;
     }
 
-    const existing = await authUsers.findOne({
-      email,
-    });
+    const userId = legacy._id.toString();
+    const [existingUser, existingAccount] = await Promise.all([
+      authUsers.findOne({ email }),
+      authAccounts.findOne({ userId, providerId: "credential" }),
+    ]);
 
-    if (existing) {
+    if (existingUser || existingAccount) {
       conflicts.push(email);
       continue;
     }
 
-    ready += 1;
-
-    if (!applyChanges) continue;
-
-    const userId = legacy._id.toString();
-    const name = [legacy.firstName, legacy.lastName].filter(Boolean).join(" ").trim() || "NextCardz User";
-    const now = new Date();
-
-    await authUsers.insertOne({
-      _id: userId,
-      name,
-      email,
-      emailVerified: Boolean(legacy.isVerified),
-      image: legacy.profilePicture || "",
-      firstName: legacy.firstName || "",
-      lastName: legacy.lastName || "",
-      phone: legacy.phone || "",
-      profilePicture: legacy.profilePicture || "",
-      bio: legacy.bio || "",
-      company: legacy.company || "",
-      position: legacy.position || "",
-      website: legacy.website || "",
-      addresses: Array.isArray(legacy.addresses) ? legacy.addresses : [],
-      role:
-        adminEmail && email === adminEmail
-          ? "admin"
-          : "user",
-      banned: false,
-      banReason: null,
-      banExpires: null,
-      createdAt: legacy.createdAt || now,
-      updatedAt: legacy.updatedAt || now,
-    });
-
-    await authAccounts.insertOne({
-      _id: new ObjectId(),
-      accountId: userId,
-      providerId: "credential",
-      userId,
-      password: legacy.password,
-      createdAt: legacy.createdAt || now,
-      updatedAt: legacy.updatedAt || now,
-    });
+    candidates.push({ legacy, email, userId });
   }
 
   if (conflicts.length) {
     throw new Error(
-      `Migration stopped because Better Auth already contains these emails: ${conflicts.join(", ")}. No automatic account merging was attempted.`
+      `Migration stopped before writing because Better Auth already contains conflicting accounts: ${[...new Set(conflicts)].join(", ")}. No automatic account merging was attempted.`
     );
+  }
+
+  ready = candidates.length;
+
+  if (applyChanges) {
+    for (const { legacy, email, userId } of candidates) {
+      const name = [legacy.firstName, legacy.lastName].filter(Boolean).join(" ").trim() || "NextCardz User";
+      const now = new Date();
+
+      await authUsers.insertOne({
+        _id: userId,
+        name,
+        email,
+        emailVerified: Boolean(legacy.isVerified),
+        image: legacy.profilePicture || "",
+        firstName: legacy.firstName || "",
+        lastName: legacy.lastName || "",
+        phone: legacy.phone || "",
+        profilePicture: legacy.profilePicture || "",
+        bio: legacy.bio || "",
+        company: legacy.company || "",
+        position: legacy.position || "",
+        website: legacy.website || "",
+        addresses: Array.isArray(legacy.addresses) ? legacy.addresses : [],
+        role:
+          adminEmail && email === adminEmail
+            ? "admin"
+            : "user",
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: legacy.createdAt || now,
+        updatedAt: legacy.updatedAt || now,
+      });
+
+      await authAccounts.insertOne({
+        _id: new ObjectId(),
+        accountId: userId,
+        providerId: "credential",
+        userId,
+        password: legacy.password,
+        createdAt: legacy.createdAt || now,
+        updatedAt: legacy.updatedAt || now,
+      });
+    }
   }
 
   console.log(
