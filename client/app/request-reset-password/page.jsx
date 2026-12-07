@@ -60,7 +60,7 @@ export default function RequestPasswordReset() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-black overflow-hidden">
+    <div className="auth-page auth-reset relative min-h-screen flex items-center justify-center bg-black overflow-hidden">
       <Navbar />
       <div className="absolute inset-0">
         {stars.map((star) => (
@@ -84,7 +84,7 @@ export default function RequestPasswordReset() {
         ))}
       </div>
 
-      <div className="relative z-10 w-full my-10 max-w-2xl mx-4 p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
+      <div className="auth-card relative z-10 w-full my-10 max-w-2xl mx-4 p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
         <div className="text-center mb-10">
           <div className="w-24 h-24 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-gray-800 to-gray-900 flex items-center justify-center shadow-lg border border-white/10">
             <img
