@@ -3,6 +3,8 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { admin, emailOTP, twoFactor } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { createAuthEndpoint } from "better-auth/api";
+import { setSessionCookie } from "better-auth/cookies";
+import { createHMAC } from "@better-auth/utils/hmac";
 import { z } from "zod";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
@@ -95,6 +97,50 @@ export async function getAuth() {
           );
           if (claimed.modifiedCount !== 1) {
             return ctx.json({ success: false, message: "Challenge has already been used." });
+          }
+
+          // A previously trusted browser may finish Google sign-in without
+          // another prompt. Both the signed cookie and its server-side record
+          // must be valid and bound to this exact user.
+          const trustCookie = ctx.context.createAuthCookie("trust_device", {
+            maxAge: 30 * 24 * 60 * 60,
+          });
+          const trustValue = await ctx.getSignedCookie(
+            trustCookie.name,
+            ctx.context.secret
+          );
+
+          if (trustValue) {
+            const [token, trustIdentifier] = trustValue.split("!");
+            if (token && trustIdentifier) {
+              const expectedToken = await createHMAC("SHA-256", "base64urlnopad").sign(
+                ctx.context.secret,
+                `${pending.userId}!${trustIdentifier}`
+              );
+              const trustRecord =
+                await ctx.context.internalAdapter.findVerificationValue(trustIdentifier);
+
+              if (
+                token === expectedToken &&
+                trustRecord?.value === pending.userId &&
+                trustRecord.expiresAt > now
+              ) {
+                const trustedUser = await ctx.context.adapter.findOne({
+                  model: "user",
+                  where: [{ field: "id", value: pending.userId }],
+                });
+                const trustedSession =
+                  await ctx.context.internalAdapter.createSession(pending.userId);
+
+                if (trustedUser && trustedSession) {
+                  await setSessionCookie(ctx, {
+                    session: trustedSession,
+                    user: trustedUser,
+                  });
+                  return ctx.json({ success: true, trusted: true });
+                }
+              }
+            }
           }
 
           const maxAge = 10 * 60;
