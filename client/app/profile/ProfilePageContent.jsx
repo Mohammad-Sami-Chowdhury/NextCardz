@@ -346,7 +346,7 @@ export default function ProfilePageContent() {
           <p className="text-gray-400 text-lg">No orders found</p>
           <button
             onClick={() => router.push("/#card")}
-            className="mt-4 px-6 py-3 bg-gradient-to-r from-gray-800 to-gray-900 hover:from-gray-700 text-white rounded-xl border border-gray-700"
+            className="mt-4 px-6 py-3 bg-neutral-800 hover:bg-neutral-700 text-white rounded-xl border border-gray-700"
           >
             Start Shopping
           </button>
@@ -455,7 +455,7 @@ export default function ProfilePageContent() {
                         />
                       ) : (
                         <div className="text-center">
-                          <div className="w-16 h-16 bg-gradient-to-r from-gray-800 to-gray-900 rounded-full flex items-center justify-center mx-auto mb-2">
+                          <div className="w-16 h-16 bg-neutral-800 rounded-full flex items-center justify-center mx-auto mb-2">
                             <span className="text-xl font-bold text-gray-300">
                               {userData.firstName?.[0]}
                             </span>
@@ -542,7 +542,7 @@ export default function ProfilePageContent() {
                   {!isEditing ? (
                     <button
                       onClick={() => setIsEditing(true)}
-                      className="w-full py-3 bg-gradient-to-r from-gray-800 to-gray-900 text-white rounded-xl flex items-center justify-center gap-2 border border-gray-700"
+                      className="w-full py-3 bg-neutral-800 text-white rounded-xl flex items-center justify-center gap-2 border border-gray-700"
                     >
                       <UserPen /> Edit Profile
                     </button>
