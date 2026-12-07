@@ -25,6 +25,8 @@ export default function SecurityPage() {
     }
   }, [totpURI]);
 
+  const hasSession = Boolean(session?.user);
+  const sessionUserId = session?.user?.id;
   const enabled = Boolean(session?.user?.twoFactorEnabled);
 
   const loadSessions = useCallback(async () => {
@@ -45,9 +47,9 @@ export default function SecurityPage() {
   }, []);
 
   useEffect(() => {
-    if (session?.user) loadSessions();
+    if (hasSession) loadSessions();
     else if (!isPending) setSessionsLoading(false);
-  }, [session?.user?.id, isPending, loadSessions]);
+  }, [hasSession, sessionUserId, isPending, loadSessions]);
 
   const handleRevokeSession = async (token) => {
     setIsBusy(true);
