@@ -73,6 +73,7 @@ export async function getAuth() {
       otpLength: 6,
       expiresIn: 300,
       allowedAttempts: 5,
+      storeOTP: "hashed",
       async sendVerificationOTP({ email, otp, type }) {
         if (type === "forget-password") {
           await sendPasswordResetEmail(email, otp);
