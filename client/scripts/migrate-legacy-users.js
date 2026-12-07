@@ -50,9 +50,10 @@ try {
     }
 
     const userId = legacy._id.toString();
+    const authUserObjectId = new ObjectId(userId);
     const [existingUser, existingAccount] = await Promise.all([
       authUsers.findOne({ email }),
-      authAccounts.findOne({ userId, providerId: "credential" }),
+      authAccounts.findOne({ userId: authUserObjectId, providerId: "credential" }),
     ]);
 
     if (existingUser || existingAccount) {
@@ -60,7 +61,7 @@ try {
       continue;
     }
 
-    candidates.push({ legacy, email, userId });
+    candidates.push({ legacy, email, userId, authUserObjectId });
   }
 
   if (conflicts.length) {
@@ -72,12 +73,12 @@ try {
   ready = candidates.length;
 
   if (applyChanges) {
-    for (const { legacy, email, userId } of candidates) {
+    for (const { legacy, email, userId, authUserObjectId } of candidates) {
       const name = [legacy.firstName, legacy.lastName].filter(Boolean).join(" ").trim() || "NextCardz User";
       const now = new Date();
 
       await authUsers.insertOne({
-        _id: userId,
+        _id: authUserObjectId,
         name,
         email,
         emailVerified: Boolean(legacy.isVerified),
@@ -106,7 +107,7 @@ try {
         _id: new ObjectId(),
         accountId: userId,
         providerId: "credential",
-        userId,
+        userId: authUserObjectId,
         password: legacy.password,
         createdAt: legacy.createdAt || now,
         updatedAt: legacy.updatedAt || now,
