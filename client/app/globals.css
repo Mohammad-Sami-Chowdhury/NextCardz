@@ -7,10 +7,10 @@
 
 :root {
   color-scheme: dark;
-  --account-bg: #0b0d0c;
-  --account-surface: #121614;
-  --account-surface-raised: #181e1a;
-  --account-border: #2a332d;
+  --account-bg: #000000;
+  --account-surface: #090909;
+  --account-surface-raised: #111111;
+  --account-border: #252525;
   --account-text: #f2f5f1;
   --account-muted: #929b94;
   --account-accent: #c2e58b;
