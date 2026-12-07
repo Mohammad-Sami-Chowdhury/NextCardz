@@ -21,16 +21,7 @@ html { scroll-behavior: smooth; }
 }
 
 .auth-page::before,
-.profile-page::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: .22;
-  background-image: radial-gradient(#87918b 0.65px, transparent 0.65px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 65%);
-}
+.profile-page::before { content: none; }
 
 .auth-page > .absolute.inset-0,
 .profile-page > .absolute.inset-0 { display: none !important; }
