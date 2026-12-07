@@ -128,7 +128,7 @@ export default function ResetOtpVerify() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-black overflow-hidden px-4 sm:px-6 lg:px-8">
+    <div className="auth-page auth-otp relative min-h-screen flex items-center justify-center bg-black overflow-hidden px-4 sm:px-6 lg:px-8">
       <div className="absolute inset-0">
         {stars.map((star) => (
           <div
@@ -149,7 +149,7 @@ export default function ResetOtpVerify() {
       <div className="absolute top-1/4 -left-20 w-72 h-72 bg-purple-900/10 rounded-full blur-3xl animate-pulse"></div>
       <div className="absolute bottom-1/4 -right-20 w-72 h-72 bg-blue-900/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
 
-      <div className="relative z-10 w-full max-w-[95%] sm:max-w-md mx-auto p-4 sm:p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
+      <div className="auth-card relative z-10 w-full max-w-[95%] sm:max-w-md mx-auto p-4 sm:p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
         <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-gray-800 to-gray-900 flex items-center justify-center">
           <svg
             className="w-8 h-8 sm:w-10 sm:h-10 text-gray-300"
