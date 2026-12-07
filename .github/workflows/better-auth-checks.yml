@@ -8,7 +8,7 @@ on:
       - "client/package-lock.json"
 
 concurrency:
-  group: better-auth-{{ github.ref {"}"}}
+  group: better-auth-feature-branch
   cancel-in-progress: false
 
 permissions:
