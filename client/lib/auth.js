@@ -138,6 +138,24 @@ export async function getAuth() {
       }),
     },
     user: {
+      // Do not let Google OAuth silently bypass an already-enabled 2FA policy.
+      // Better Auth's built-in 2FA challenge covers credential sign-ins, not OAuth.
+      validateUserInfo: async ({ user, source }) => {
+        if (source?.oauth?.providerId !== "google" || !user?.email) return;
+
+        const existingUser = await database.collection("user").findOne(
+          { email: user.email.trim().toLowerCase() },
+          { projection: { twoFactorEnabled: 1 } }
+        );
+
+        if (existingUser?.twoFactorEnabled) {
+          return {
+            error: "two_factor_required",
+            errorDescription:
+              "Two-factor authentication is enabled for this account. Sign in with your email and password to complete verification.",
+          };
+        }
+      },
       additionalFields: {
         firstName: { type: "string", required: false, input: true },
         lastName: { type: "string", required: false, input: true },
