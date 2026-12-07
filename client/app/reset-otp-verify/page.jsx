@@ -4,9 +4,9 @@ import React, { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import Navbar from "../../src/components/Navbar";
+import { authClient } from "../../lib/auth-client.js";
 
 export default function ResetOtpVerify() {
-  const backendUrl = "";
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(60);
   const [canResend, setCanResend] = useState(false);
@@ -65,38 +65,35 @@ export default function ResetOtpVerify() {
   const handleVerify = async (e) => {
     e.preventDefault();
     setIsVerifying(true);
-
     const enteredOtp = otp.join("");
     const email = localStorage.getItem("resetEmail");
 
     if (!email) {
       toast.error("No email found. Please start over.");
       router.push("/request-reset-password");
+      setIsVerifying(false);
+      return;
+    }
+    if (enteredOtp.length !== 6) {
+      toast.error("Please enter the complete 6-digit code.");
+      setIsVerifying(false);
       return;
     }
 
     try {
-      const res = await fetch(`${backendUrl}/api/auth/verify-reset-otp`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, otp: enteredOtp }),
+      const { error } = await authClient.emailOtp.checkVerificationOtp({
+        email,
+        type: "forget-password",
+        otp: enteredOtp,
       });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        toast.success("OTP verified successfully!");
-        localStorage.setItem("otpVerified", "true");
-        setIsVerified(true);
-
-        setTimeout(() => {
-          router.push("/reset-password");
-        }, 2000);
-      } else {
-        toast.error(data.message || "Invalid or expired OTP.");
+      if (error) {
+        toast.error(error.message || "Invalid or expired OTP.");
+        return;
       }
+      localStorage.setItem("resetOtp", enteredOtp);
+      toast.success("OTP verified successfully!");
+      setIsVerified(true);
+      setTimeout(() => router.push("/reset-password"), 1000);
     } catch (err) {
       console.error(err);
       toast.error("Something went wrong. Please try again.");
@@ -112,94 +109,23 @@ export default function ResetOtpVerify() {
       router.push("/request-reset-password");
       return;
     }
-
     try {
       setCanResend(false);
       setTimer(60);
-      const res = await fetch(`${backendUrl}/api/auth/request-reset`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        toast.success("OTP resent to your email!");
-      } else {
-        toast.error(data.message || "Failed to resend OTP.");
+      const { error } = await authClient.emailOtp.requestPasswordReset({ email });
+      if (error) {
+        toast.error(error.message || "Failed to resend OTP.");
+        setCanResend(true);
+        return;
       }
+      localStorage.removeItem("resetOtp");
+      toast.success("A new password reset code has been sent.");
     } catch (err) {
       console.error(err);
       toast.error("Something went wrong.");
+      setCanResend(true);
     }
   };
-
-  useEffect(() => {
-    const starArray = [];
-    for (let i = 0; i < 120; i++) {
-      const size = Math.random() * 2 + 1;
-      starArray.push({
-        id: i,
-        top: Math.random() * 100 + "%",
-        left: Math.random() * 100 + "%",
-        size: size + "px",
-        duration: Math.random() * 8 + 5 + "s",
-        delay: Math.random() * 5 + "s",
-        opacity: Math.random() * 0.8 + 0.2,
-      });
-    }
-    setStars(starArray);
-  }, []);
-
-  if (isVerified) {
-    return (
-      <div className="relative min-h-screen flex items-center justify-center bg-black overflow-hidden">
-        <Navbar />
-        <div className="absolute inset-0">
-          {stars.map((star) => (
-            <div
-              key={star.id}
-              className="absolute bg-white rounded-full animate-star"
-              style={{
-                top: star.top,
-                left: star.left,
-                width: star.size,
-                height: star.size,
-                animationDuration: star.duration,
-                animationDelay: star.delay,
-                opacity: star.opacity,
-              }}
-            ></div>
-          ))}
-        </div>
-        <div className="relative z-10 w-full max-w-md mx-4 p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5 text-center">
-          <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-green-500/20 flex items-center justify-center border border-green-500/30">
-            <svg
-              className="w-12 h-12 text-green-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-          </div>
-          <h2 className="text-3xl font-bold text-white mb-4">
-            Verification Successful!
-          </h2>
-          <p className="text-gray-400 mb-8">
-            Your account has been successfully verified.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="relative min-h-screen flex items-center justify-center bg-black overflow-hidden px-4 sm:px-6 lg:px-8">
