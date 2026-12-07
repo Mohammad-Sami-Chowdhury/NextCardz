@@ -414,7 +414,7 @@ export default function ProfilePageContent() {
   if (loading) return <ProfileSkeleton />;
 
   return (
-    <div className="relative min-h-screen bg-black overflow-hidden">
+    <div className="profile-page relative min-h-screen bg-black overflow-hidden">
       <div className="absolute inset-0">
         {stars.map((star) => (
           <div
@@ -440,7 +440,7 @@ export default function ProfilePageContent() {
           </div>
           <div className="grid grid-cols-1 mt-5 lg:grid-cols-4 gap-8 lg:mb-20">
             <div className="lg:col-span-1">
-              <div className="bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5 p-6">
+              <div className="profile-panel bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5 p-6">
                 <div className="text-center mb-6">
                   <div className="relative inline-block group">
                     <div
@@ -573,7 +573,7 @@ export default function ProfilePageContent() {
             </div>
             <div className="lg:col-span-3">
               {activeTab === "profile" && (
-                <div className="bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5 p-8">
+                <div className="profile-panel bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5 p-8">
                   <h3 className="text-2xl font-bold text-white mb-6">
                     Profile Information
                   </h3>
