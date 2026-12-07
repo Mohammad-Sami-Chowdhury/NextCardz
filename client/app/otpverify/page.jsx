@@ -187,7 +187,7 @@ export default function OTPVerifyPage() {
             onClick={() => router.push("/signin")}
             className="w-full py-4 bg-gradient-to-r from-gray-800 to-gray-900 hover:from-gray-700 hover:to-gray-800 text-white rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-[1.02] border border-gray-700/50"
           >
-            Go to Dashboard
+            Sign In
           </button>
         </div>
         <style>{`@keyframes starMove {0% { opacity: 0.2; } 50% { opacity: 0.8; } 100% { opacity: 0.2; }}.animate-star { animation: starMove infinite ease-in-out; }`}</style>
