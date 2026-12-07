@@ -45,6 +45,7 @@ jobs:
           git add client/package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update lockfile for Better Auth"
+            git pull --rebase origin feature/better-auth
             git push origin feature/better-auth
           fi
 
