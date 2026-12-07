@@ -16,7 +16,6 @@
     "dotenv": "^17.2.3",
     "framer-motion": "^12.23.25",
     "gsap": "^3.13.0",
-    "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.555.0",
     "mongoose": "^8.19.0",
     "next": "^16.0.8",
