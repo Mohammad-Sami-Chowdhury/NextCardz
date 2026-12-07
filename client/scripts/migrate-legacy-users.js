@@ -110,6 +110,17 @@ try {
         createdAt: legacy.createdAt || now,
         updatedAt: legacy.updatedAt || now,
       });
+
+      await legacyUsers.updateOne(
+        { _id: legacy._id },
+        {
+          $set: {
+            role: adminEmail && email === adminEmail ? "admin" : "user",
+            isVerified: Boolean(legacy.isVerified),
+            updatedAt: now,
+          },
+        }
+      );
     }
   }
 
