@@ -24,7 +24,7 @@ export default function TwoFactorPage() {
     try {
       const result = useBackupCode
         ? await authClient.twoFactor.verifyBackupCode({ code: value })
-        : await authClient.twoFactor.verifyTotp({ code: value, trustDevice: true });
+        : await authClient.twoFactor.verifyTotp({ code: value, trustDevice: false });
 
       if (result.error) {
         toast.error(result.error.message || "Verification failed.");
