@@ -146,7 +146,7 @@ export default function RequestPasswordReset() {
           </button>
         </form>
         <p className="text-center text-gray-600 mt-8">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link
             href="/signup"
             className="text-gray-300 font-medium cursor-pointer hover:text-white underline transition-colors"
