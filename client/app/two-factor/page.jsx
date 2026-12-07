@@ -10,6 +10,8 @@ export default function TwoFactorPage() {
   const router = useRouter();
   const { data: session, isPending: isSessionPending } = authClient.useSession();
   const [code, setCode] = useState("");
+  const [useBackupCode, setUseBackupCode] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     // Google accounts without 2FA arrive here after OAuth as well. They already
@@ -21,8 +23,6 @@ export default function TwoFactorPage() {
   }, [isSessionPending, session?.user, router]);
 
   if (!isSessionPending && session?.user) return null;
-  const [useBackupCode, setUseBackupCode] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
