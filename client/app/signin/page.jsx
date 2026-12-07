@@ -208,7 +208,7 @@ export default function SigninPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-4 bg-neutral-800 hover:from-gray-700 hover:to-gray-800 disabled:from-gray-900 disabled:to-gray-900 text-white rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-[1.02] disabled:scale-100 shadow-2xl hover:shadow-gray-700/20 border border-gray-700/50 flex items-center justify-center gap-3 group disabled:cursor-not-allowed"
+              className="w-full py-4 bg-neutral-800 hover:bg-neutral-700 disabled:bg-neutral-900 text-white rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-[1.02] disabled:scale-100 shadow-2xl hover:shadow-gray-700/20 border border-gray-700/50 flex items-center justify-center gap-3 group disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
