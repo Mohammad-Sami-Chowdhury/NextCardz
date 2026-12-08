@@ -41,8 +41,10 @@ export default function TwoFactorPage() {
           window.history.replaceState({}, "", "/two-factor");
           if (result.trusted) {
             toast.success("Trusted device recognized. Sign-in complete.");
-            router.replace("/");
-            router.refresh();
+            // The custom OAuth endpoint has just issued the session cookie.
+            // Use a document navigation so the destination loads with the
+            // newly-set cookie instead of stale client-side session state.
+            window.location.replace("/");
             return;
           }
           setOAuthChallengeReady(true);
