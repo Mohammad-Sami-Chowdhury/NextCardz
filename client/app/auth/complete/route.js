@@ -22,9 +22,10 @@ export async function GET(request) {
   }
 
   try {
-    // Complete the OAuth 2FA decision on the server before rendering a page.
-    // The endpoint validates the signed trust cookie against its server-side
-    // record and either issues a session or prepares the normal 2FA challenge.
+    // Forward the app's own origin: this is a server-to-server request, so
+    // the browser's cross-site OAuth navigation does not provide a usable
+    // Origin header for Better Auth's CSRF/origin validation.
+    const appOrigin = new URL(request.url).origin;
     const challengeResponse = await fetch(
       new URL("/api/auth/two-factor/oauth-challenge", request.url),
       {
@@ -32,14 +33,29 @@ export async function GET(request) {
         cache: "no-store",
         headers: {
           "Content-Type": "application/json",
+          Origin: appOrigin,
+          Referer: new URL("/signin", appOrigin).toString(),
           cookie: request.headers.get("cookie") || "",
         },
         body: JSON.stringify({ challengeId }),
       }
     );
 
-    const result = await challengeResponse.json().catch(() => null);
+    const responseText = await challengeResponse.text();
+    let result = null;
+    try {
+      result = responseText ? JSON.parse(responseText) : null;
+    } catch {
+      result = null;
+    }
+
     if (!challengeResponse.ok || !result?.success) {
+      // Keep the browser-facing error generic; the server log contains only
+      // the HTTP status and a short response excerpt for local diagnosis.
+      console.error("OAuth challenge endpoint rejected completion:", {
+        status: challengeResponse.status,
+        response: responseText.slice(0, 500),
+      });
       return redirectTo(request, "/signin?error=oauth_challenge_failed");
     }
 
