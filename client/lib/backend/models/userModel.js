@@ -34,8 +34,14 @@ const userSchema = new mongoose.Schema(
     resetOtp: { type: String },
     resetOtpExpiry: { type: Date },
     isVerified: { type: Boolean, default: false },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    // Better Auth uses the singular "user" collection by default.
+    // Keep legacy Mongoose queries on that same collection instead of creating "users".
+    collection: "user",
+  }
 );
 
 userSchema.pre("save", async function (next) {

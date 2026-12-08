@@ -1,19 +1,38 @@
-import jwt from "jsonwebtoken";
 import User from "./models/userModel.js";
+import { getAuth } from "../auth.js";
 
 export async function getUserFromRequest(request) {
-  const header = request.headers.get("authorization") || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-  if (!token) return null;
-
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    return await User.findById(decoded.id).select("-password");
-  } catch {
+    const auth = await getAuth();
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    });
+
+    if (!session?.user?.id) return null;
+    return await User.findById(session.user.id).select("-password");
+  } catch (error) {
+    console.error("Better Auth session lookup failed:", error?.message || error);
     return null;
   }
 }
 
 export function unauthorized() {
   return Response.json({ message: "Not authorized" }, { status: 401 });
+}
+
+
+export async function getAdminFromRequest(request) {
+  try {
+    const auth = await getAuth();
+    const session = await auth.api.getSession({ headers: request.headers });
+    if (session?.user?.role !== "admin") return null;
+    return session.user;
+  } catch (error) {
+    console.error("Admin session lookup failed:", error?.message || error);
+    return null;
+  }
+}
+
+export function forbidden() {
+  return Response.json({ message: "Forbidden" }, { status: 403 });
 }

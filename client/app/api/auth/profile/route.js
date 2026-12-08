@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { connectDB } from "../../../../lib/db.js";
 import { getUserFromRequest } from "../../../../lib/backend/auth.js";
 import { uploadFormFile } from "../../../../lib/backend/uploads.js";
+import { getAuth } from "../../../../lib/auth.js";
 
 export const runtime = "nodejs";
 
 function publicUser(user) {
   return {
-    id: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email,
+    id: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role || "user",
     phone: user.phone, profilePicture: user.profilePicture, addresses: user.addresses,
     company: user.company, position: user.position, website: user.website, bio: user.bio,
     joinDate: user.joinDate, isVerified: user.isVerified,
@@ -50,6 +51,22 @@ export async function PUT(request) {
       });
       user.profilePicture = uploaded.secure_url;
     }
+    const auth = await getAuth();
+    await auth.api.updateUser({
+      body: {
+        name: `${user.firstName} ${user.lastName}`.trim(),
+        firstName: user.firstName,
+        lastName: user.lastName,
+        phone: user.phone,
+        profilePicture: user.profilePicture,
+        addresses: user.addresses,
+        company: user.company,
+        position: user.position,
+        website: user.website,
+        bio: user.bio,
+      },
+      headers: request.headers,
+    });
     await user.save();
     return NextResponse.json({ success: true, message: "Profile updated successfully", user: publicUser(user) });
   } catch (error) {

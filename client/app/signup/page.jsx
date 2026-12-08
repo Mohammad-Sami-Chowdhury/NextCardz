@@ -1,50 +1,23 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import logo from "../../src/assets/logo-half.png";
 import Navbar from "../../src/components/Navbar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { Check, Eye, EyeOff, X } from "lucide-react";
+import { Check, Eye, EyeOff, X, ArrowRight, Upload, UserRound, ShieldCheck } from "lucide-react";
 
 export default function SignupPage() {
-  const backendUrl = "";
   const router = useRouter();
-
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    password: "",
-    phone: "",
-  });
-
+  const [formData, setFormData] = useState({ firstName: "", lastName: "", email: "", password: "", phone: "" });
   const [profileImage, setProfileImage] = useState(null);
   const [profilePreview, setProfilePreview] = useState("");
   const fileInputRef = useRef(null);
-
-  const [addresses, setAddresses] = useState([
-    {
-      road: "",
-      city: "",
-      state: "",
-      division: "",
-      postalCode: "",
-      country: "",
-    },
-  ]);
-
+  const [addresses, setAddresses] = useState([{ road: "", city: "", state: "", division: "", postalCode: "", country: "" }]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [passwordErrors, setPasswordErrors] = useState({
-    length: false,
-    number: false,
-    special: false,
-    capital: false,
-  });
-
+  const [passwordErrors, setPasswordErrors] = useState({ length: false, number: false, special: false, capital: false });
   const [showPassword, setShowPassword] = useState(false);
-  const [stars, setStars] = useState([]);
 
   const validatePassword = (password) => {
     const validations = {
@@ -58,20 +31,17 @@ export default function SignupPage() {
   };
 
   const handleChange = (e) => {
-    if (e.target.name === "password") {
-      validatePassword(e.target.value);
-    }
+    if (e.target.name === "password") validatePassword(e.target.value);
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setProfileImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => setProfilePreview(reader.result);
-      reader.readAsDataURL(file);
-    }
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProfileImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setProfilePreview(reader.result);
+    reader.readAsDataURL(file);
   };
 
   const handleRemoveImage = () => {
@@ -79,65 +49,34 @@ export default function SignupPage() {
     setProfilePreview("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
-
-  const triggerFileInput = () => {
-    fileInputRef.current?.click();
-  };
-
+  const triggerFileInput = () => fileInputRef.current?.click();
   const handleAddressChange = (index, e) => {
     const { name, value } = e.target;
-    const newAddresses = [...addresses];
-    newAddresses[index][name] = value;
-    setAddresses(newAddresses);
+    const next = [...addresses];
+    next[index][name] = value;
+    setAddresses(next);
   };
-
-  const addAddress = () => {
-    setAddresses([
-      ...addresses,
-      {
-        road: "",
-        city: "",
-        state: "",
-        division: "",
-        postalCode: "",
-        country: "",
-      },
-    ]);
-  };
-
-  const removeAddress = (index) => {
-    const newAddresses = [...addresses];
-    newAddresses.splice(index, 1);
-    setAddresses(newAddresses);
-  };
+  const addAddress = () => setAddresses([...addresses, { road: "", city: "", state: "", division: "", postalCode: "", country: "" }]);
+  const removeAddress = (index) => setAddresses(addresses.filter((_, i) => i !== index));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!validatePassword(formData.password)) {
       toast.error("Please meet all password requirements");
       return;
     }
-
     setIsSubmitting(true);
-
     try {
       const formDataToSend = new FormData();
-      Object.keys(formData).forEach((key) =>
-        formDataToSend.append(key, formData[key])
-      );
+      Object.keys(formData).forEach((key) => formDataToSend.append(key, formData[key]));
       formDataToSend.append("addresses", JSON.stringify(addresses));
       if (profileImage) formDataToSend.append("profilePicture", profileImage);
-
-      const response = await fetch(`${backendUrl}/api/auth/signup`, {
-        method: "POST",
-        body: formDataToSend,
-      });
+      const response = await fetch("/api/auth/register", { method: "POST", body: formDataToSend });
       const result = await response.json();
-
       if (response.ok) {
-        localStorage.setItem("email", formData.email);
+        localStorage.setItem("email", formData.email.trim().toLowerCase());
         localStorage.setItem("otpPending", "true");
+        toast.success("Verification code sent to your email.");
         router.push("/otpverify");
       } else {
         toast.error(result.message || "Signup failed!");
@@ -150,261 +89,67 @@ export default function SignupPage() {
     }
   };
 
-  useEffect(() => {
-    const starArray = [];
-    for (let i = 0; i < 150; i++) {
-      const size = Math.random() * 2 + 1;
-      starArray.push({
-        id: i,
-        top: Math.random() * 100 + "%",
-        left: Math.random() * 100 + "%",
-        size: size + "px",
-        duration: Math.random() * 8 + 5 + "s",
-        delay: Math.random() * 5 + "s",
-        opacity: Math.random() * 0.8 + 0.2,
-        blur: Math.random() * 1 + "px",
-      });
-    }
-    setStars(starArray);
-  }, []);
+  const requirements = [
+    ["length", "At least 8 characters"],
+    ["capital", "One uppercase letter"],
+    ["number", "One number"],
+    ["special", "One special character"],
+  ];
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-black overflow-hidden">
+    <div className="auth-page auth-signup min-h-screen bg-black text-white">
       <Navbar />
-      <div className="absolute inset-0">
-        {stars.map((star) => (
-          <div
-            key={star.id}
-            className="absolute bg-white rounded-full animate-star"
-            style={{
-              top: star.top,
-              left: star.left,
-              width: star.size,
-              height: star.size,
-              animationDuration: star.duration,
-              animationDelay: star.delay,
-              opacity: star.opacity,
-              filter: `blur(${star.blur})`,
-              boxShadow: `0 0 ${parseInt(star.size) * 2}px ${parseInt(
-                star.size
-              )}px rgba(255, 255, 255, 0.3)`,
-            }}
-          ></div>
-        ))}
-      </div>
-
-      <div className="absolute top-20 -left-20 w-96 h-96 bg-purple-900/5 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-20 -right-20 w-96 h-96 bg-blue-900/5 rounded-full blur-3xl animate-pulse delay-1000"></div>
-
-      <div className="relative z-10 w-full mt-[150px] mb-10 max-w-5xl mx-4 p-8 bg-black/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/5">
-        <div className="text-center mb-10">
-          <div className="w-24 h-24 mx-auto mb-4 rounded-2xl bg-gradient-to-r from-gray-800 to-gray-900 flex items-center justify-center shadow-lg border border-white/10">
-            <img
-              src={logo.src || logo}
-              alt="Logo"
-              className="w-16 h-16 object-contain"
-            />
-          </div>
-          <h2 className="lg:text-5xl text-xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent mb-3 tracking-tight">
-            Create Account
-          </h2>
-          <p className="text-gray-500 text-lg">Join our premium community</p>
+      <main className="mx-auto w-full max-w-6xl px-5 pb-16 pt-28 lg:px-8">
+        <div className="mb-9 flex flex-col items-center text-center">
+          <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#101010] p-2">
+            <img src={logo.src || logo} alt="NextCardz" className="h-full w-full object-contain" />
+          </span>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[.22em] text-[#b7df83]">Get started</p>
+          <h1 className="text-3xl font-semibold tracking-[-.05em] sm:text-4xl">Create your account</h1>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-neutral-500">A few details to set up your NextCardz account. You can complete your profile later.</p>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="flex flex-col items-center space-y-4">
-            <div className="relative group">
-              <div
-                className="w-32 h-32 rounded-2xl border-2 border-dashed border-gray-700 hover:border-gray-600 transition-all duration-300 cursor-pointer bg-black/40 flex items-center justify-center overflow-hidden"
-                onClick={triggerFileInput}
-              >
-                {profilePreview ? (
-                  <img
-                    src={profilePreview}
-                    alt="Profile preview"
-                    className="w-full h-full object-cover rounded-2xl"
-                  />
-                ) : (
-                  <div className="text-center p-4">
-                    <span className="text-xs text-gray-500">
-                      Click to upload
-                    </span>
-                  </div>
-                )}
+
+        <form onSubmit={handleSubmit} className="mx-auto max-w-4xl rounded-[28px] border border-white/10 bg-[#090909] p-5 shadow-[0_24px_80px_rgba(0,0,0,.4)] sm:p-8 lg:p-10">
+          <div className="mb-8 flex flex-col gap-5 border-b border-white/[.08] pb-8 sm:flex-row sm:items-center">
+            <button type="button" onClick={triggerFileInput} className="group relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-white/20 bg-[#111] text-neutral-400 transition hover:border-[#b7df83] hover:text-[#b7df83]">
+              {profilePreview ? <img src={profilePreview} alt="Profile preview" className="h-full w-full object-cover"/> : <UserRound size={26}/>}
+              <span className="absolute inset-x-0 bottom-0 flex h-6 items-center justify-center bg-black/80 text-[9px] uppercase tracking-wider opacity-0 transition group-hover:opacity-100">Change</span>
+            </button>
+            <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden"/>
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">Profile photo <span className="ml-1 text-xs font-normal text-neutral-600">Optional</span></p>
+              <p className="mt-1 text-sm text-neutral-500">Add a photo so people can recognize your account.</p>
+              <div className="mt-3 flex gap-3">
+                <button type="button" onClick={triggerFileInput} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-neutral-300 transition hover:bg-white/[.06]"><Upload size={14}/> Upload image</button>
+                {profilePreview && <button type="button" onClick={handleRemoveImage} className="rounded-lg px-3 py-2 text-xs text-red-400 hover:bg-red-400/10">Remove</button>}
               </div>
             </div>
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleImageUpload}
-              accept="image/*"
-              className="hidden"
-            />
+            <div className="hidden items-center gap-2 self-start rounded-full border border-[#b7df83]/20 bg-[#b7df83]/[.06] px-3 py-2 text-xs text-[#c4e99a] sm:flex"><ShieldCheck size={14}/> Secure signup</div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="group">
-              <label className="block mb-3 text-gray-300 font-medium text-sm uppercase tracking-wide">
-                First Name
-              </label>
-              <input
-                type="text"
-                name="firstName"
-                value={formData.firstName}
-                onChange={handleChange}
-                placeholder="John"
-                className="w-full p-4 rounded-2xl bg-black/40 text-white placeholder-gray-600 border border-gray-800 focus:border-gray-600 focus:ring-2 focus:ring-gray-500/20 transition-all duration-300 backdrop-blur-sm"
-                required
-              />
-            </div>
-            <div className="group">
-              <label className="block mb-3 text-gray-300 font-medium text-sm uppercase tracking-wide">
-                Last Name
-              </label>
-              <input
-                type="text"
-                name="lastName"
-                value={formData.lastName}
-                onChange={handleChange}
-                placeholder="Doe"
-                className="w-full p-4 rounded-2xl bg-black/40 text-white placeholder-gray-600 border border-gray-800 focus:border-gray-600 focus:ring-2 focus:ring-gray-500/20 transition-all duration-300 backdrop-blur-sm"
-                required
-              />
+
+          <div className="mb-5 flex items-center justify-between">
+            <div><h2 className="text-base font-semibold">Personal information</h2><p className="mt-1 text-xs text-neutral-600">Fields marked with * are required.</p></div>
+            <span className="text-xs text-neutral-600">01 / 01</span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
+            <div><label htmlFor="signup-first" className="mb-2 block text-sm font-medium text-neutral-300">First name <span className="text-[#c4e99a]">*</span></label><input id="signup-first" type="text" name="firstName" autoComplete="given-name" value={formData.firstName} onChange={handleChange} placeholder="Your first name" className="h-12 w-full rounded-xl border border-white/10 bg-[#111] px-4 text-sm outline-none transition placeholder:text-neutral-600 focus:border-[#b7df83] focus:ring-2 focus:ring-[#b7df83]/10" required/></div>
+            <div><label htmlFor="signup-last" className="mb-2 block text-sm font-medium text-neutral-300">Last name <span className="text-[#c4e99a]">*</span></label><input id="signup-last" type="text" name="lastName" autoComplete="family-name" value={formData.lastName} onChange={handleChange} placeholder="Your last name" className="h-12 w-full rounded-xl border border-white/10 bg-[#111] px-4 text-sm outline-none transition placeholder:text-neutral-600 focus:border-[#b7df83] focus:ring-2 focus:ring-[#b7df83]/10" required/></div>
+            <div><label htmlFor="signup-email" className="mb-2 block text-sm font-medium text-neutral-300">Email address <span className="text-[#c4e99a]">*</span></label><input id="signup-email" type="email" name="email" autoComplete="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" className="h-12 w-full rounded-xl border border-white/10 bg-[#111] px-4 text-sm outline-none transition placeholder:text-neutral-600 focus:border-[#b7df83] focus:ring-2 focus:ring-[#b7df83]/10" required/></div>
+            <div><label htmlFor="signup-phone" className="mb-2 block text-sm font-medium text-neutral-300">Phone number <span className="text-[#c4e99a]">*</span></label><input id="signup-phone" type="tel" name="phone" autoComplete="tel" value={formData.phone} onChange={handleChange} placeholder="+880 1XXXXXXXXX" className="h-12 w-full rounded-xl border border-white/10 bg-[#111] px-4 text-sm outline-none transition placeholder:text-neutral-600 focus:border-[#b7df83] focus:ring-2 focus:ring-[#b7df83]/10" required/></div>
+            <div className="sm:col-span-2">
+              <label htmlFor="signup-password" className="mb-2 block text-sm font-medium text-neutral-300">Create password <span className="text-[#c4e99a]">*</span></label>
+              <div className="relative"><input id="signup-password" type={showPassword ? "text" : "password"} name="password" autoComplete="new-password" value={formData.password} onChange={handleChange} placeholder="Create a strong password" className="h-12 w-full rounded-xl border border-white/10 bg-[#111] px-4 pr-12 text-sm outline-none transition placeholder:text-neutral-600 focus:border-[#b7df83] focus:ring-2 focus:ring-[#b7df83]/10" required/><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-neutral-500 hover:text-white">{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div>
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">{requirements.map(([key, label]) => <div key={key} className={`flex items-center gap-2 text-xs ${passwordErrors[key] ? "text-[#bde58d]" : "text-neutral-600"}`}>{passwordErrors[key] ? <Check size={14}/> : <span className="h-3.5 w-3.5 rounded-full border border-current"/>}{label}</div>)}</div>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="group">
-              <label className="block mb-3 text-gray-300 font-medium text-sm uppercase tracking-wide">
-                Email
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full p-4 rounded-2xl bg-black/40 text-white border border-gray-800"
-                required
-              />
-            </div>
-            <div className="group">
-              <label className="block mb-3 text-gray-300 font-medium text-sm uppercase tracking-wide">
-                Password
-              </label>
-              {/* <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="w-full p-4 pr-12 rounded-2xl bg-black/40 text-white border border-gray-800"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-white/5"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Eye className="w-5 h-5" />
-                  )}
-                </button>
-                <p className="text-xs text-red-500 font-bold">One small letter, One capital letter, One special caracter, One number</p>
-              </div> */}
-              <div className="relative">
-        <input
-          type={showPassword ? "text" : "password"}
-          name="password"
-          value={formData.password}
-          onChange={handleChange}
-          className="w-full p-4 pr-12 rounded-2xl bg-black/40 text-white border border-gray-800 focus:border-blue-500 outline-none transition-colors"
-          placeholder="Enter password"
-          required
-        />
-        <button
-          type="button"
-          onClick={() => setShowPassword(!showPassword)}
-          className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-white/5 text-gray-400"
-        >
-          {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-        </button>
-      </div>
 
-      {/* ডাইনামিক চেকলিস্ট */}
-      <div className="mt-4 space-y-2 text-sm font-medium">
-        <p className="text-gray-400 mb-2">Password must contain:</p>
-        
-        <div className={`flex items-center gap-2 transition-colors duration-300 ${passwordErrors.length ? "text-green-500" : "text-red-500"}`}>
-          {passwordErrors.length ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
-          <span>At least 8 characters</span>
-        </div>
-
-        <div className={`flex items-center gap-2 transition-colors duration-300 ${passwordErrors.capital ? "text-green-500" : "text-red-500"}`}>
-          {passwordErrors.capital ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
-          <span>One capital letter</span>
-        </div>
-
-        <div className={`flex items-center gap-2 transition-colors duration-300 ${passwordErrors.special ? "text-green-500" : "text-red-500"}`}>
-          {passwordErrors.special ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
-          <span>One special character</span>
-        </div>
-
-        <div className={`flex items-center gap-2 transition-colors duration-300 ${passwordErrors.number ? "text-green-500" : "text-red-500"}`}>
-          {passwordErrors.number ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
-          <span>One number</span>
-        </div>
-      </div>
-            </div>
+          <div className="mt-8 flex flex-col-reverse items-stretch justify-between gap-4 border-t border-white/[.08] pt-7 sm:flex-row sm:items-center">
+            <p className="text-sm text-neutral-500">Already have an account? <Link href="/signin" className="font-semibold text-[#c4e99a] hover:text-white">Sign in</Link></p>
+            <button type="submit" disabled={isSubmitting} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#c4e99a] px-6 text-sm font-bold text-black transition hover:bg-[#d4f3b1] disabled:cursor-not-allowed disabled:opacity-60">{isSubmitting ? "Creating account..." : <>Create account <ArrowRight size={17}/></>}</button>
           </div>
-          <div className="group">
-            <label className="block mb-3 text-gray-300 font-medium text-sm uppercase tracking-wide">
-              Phone
-            </label>
-            <input
-              type="text"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              className="w-full p-4 rounded-2xl bg-black/40 text-white border border-gray-800"
-              required
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-4 bg-gradient-to-r from-gray-800 to-gray-900 text-white rounded-2xl font-bold"
-          >
-            {isSubmitting ? "Creating..." : "Create Account"}
-          </button>
         </form>
-        <p className="text-center text-gray-600 mt-8">
-          Already have an account?{" "}
-          <Link
-            href="/signin"
-            className="text-gray-300 font-medium cursor-pointer hover:text-white underline transition-colors"
-          >
-            Sign In
-          </Link>
-        </p>
-      </div>
-      <style>{`
-        @keyframes starMove {
-          0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.2; }
-          25% { transform: translateY(-10px) translateX(5px) scale(1.1); opacity: 0.6; }
-          50% { transform: translateY(-20px) translateX(2px) scale(1.2); opacity: 0.8; }
-          75% { transform: translateY(-10px) translateX(-5px) scale(1.1); opacity: 0.6; }
-          100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.2; }
-        }
-        .animate-star {
-          animation-name: starMove;
-          animation-iteration-count: infinite;
-          animation-timing-function: ease-in-out;
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-10px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        .requirement-animate { animation: slideIn 0.3s ease-out forwards; }
-      `}</style>
+      </main>
     </div>
   );
 }

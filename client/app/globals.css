@@ -5,7 +5,255 @@
   --font-outfit: "Outfit", sans-serif;
 }
 
-/* Add your custom scrollbar or other global styles here */
-html {
-  scroll-behavior: smooth;
+:root {
+  color-scheme: dark;
+  --account-bg: #000000;
+  --account-surface: #090909;
+  --account-surface-raised: #111111;
+  --account-border: #252525;
+  --account-text: #f2f5f1;
+  --account-muted: #929b94;
+  --account-accent: #c2e58b;
+  --account-accent-ink: #17200f;
+}
+
+html { scroll-behavior: smooth; }
+
+.auth-page,
+.profile-page {
+  position: relative;
+  min-height: 100vh;
+  color: var(--account-text);
+  background: var(--account-bg) !important;
+  isolation: isolate;
+}
+
+.auth-page::before,
+.profile-page::before { content: none !important; }
+
+.auth-page .absolute.inset-0,
+.profile-page > .absolute.inset-0,
+.auth-page .absolute.top-20,
+.auth-page .absolute.bottom-20,
+.auth-page .absolute.top-1\/4,
+.auth-page .absolute.bottom-1\/4 { display: none !important; }
+
+.auth-card {
+  width: min(calc(100% - 2rem), 31rem);
+  margin: 7.5rem auto 2.5rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--account-border) !important;
+  border-radius: 1.35rem !important;
+  background: var(--account-surface) !important;
+  box-shadow: 0 28px 80px rgba(0,0,0,.28) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.auth-signin .auth-card { width: min(calc(100% - 2rem), 32rem); }
+.auth-signup .auth-card {
+  width: min(calc(100% - 2rem), 58rem);
+  margin-top: 9rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+.auth-reset .auth-card { width: min(calc(100% - 2rem), 34rem); }
+
+.auth-card > div:first-child:not(.flex) {
+  margin-bottom: 2rem;
+}
+.auth-card > div:first-child:not(.flex) > div:first-child {
+  width: 3.75rem !important;
+  height: 3.75rem !important;
+  margin: 0 auto 1.35rem !important;
+  border: 1px solid var(--account-border) !important;
+  border-radius: 1rem !important;
+  background: var(--account-surface-raised) !important;
+  box-shadow: none !important;
+}
+.auth-card > div:first-child:not(.flex) img {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+}
+.auth-card h2 {
+  margin-bottom: .55rem !important;
+  color: var(--account-text) !important;
+  font-size: clamp(1.8rem, 4vw, 2.25rem) !important;
+  font-weight: 650 !important;
+  letter-spacing: -.055em !important;
+  line-height: 1.12 !important;
+}
+.auth-card p { color: var(--account-muted); line-height: 1.65; }
+.auth-card label {
+  display: block;
+  margin-bottom: .55rem !important;
+  color: #cbd2cc !important;
+  font-size: .84rem !important;
+  font-weight: 550 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+.auth-card input:not([type="checkbox"]):not([type="file"]),
+.auth-card textarea,
+.profile-page input:not([type="file"]),
+.profile-page textarea {
+  width: 100%;
+  min-height: 3.15rem;
+  padding: .85rem 1rem !important;
+  border: 1px solid #303a33 !important;
+  border-radius: .8rem !important;
+  background: #0d110f !important;
+  color: var(--account-text) !important;
+  outline: none;
+  box-shadow: none !important;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.auth-card input::placeholder,
+.auth-card textarea::placeholder,
+.profile-page input::placeholder { color: #69746c !important; }
+.auth-card input:focus,
+.auth-card textarea:focus,
+.profile-page input:focus,
+.profile-page textarea:focus {
+  border-color: #91b96b !important;
+  background: #101612 !important;
+  box-shadow: 0 0 0 3px rgba(194,229,139,.10) !important;
+}
+.auth-card input:disabled,
+.profile-page input:disabled,
+.profile-page textarea:disabled { opacity: .62; cursor: not-allowed; }
+
+.auth-card form { gap: 1.4rem !important; }
+.auth-card form > div { min-width: 0; }
+.auth-card button[type="submit"] {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  border: 1px solid #d1edaa !important;
+  border-radius: .82rem !important;
+  background: var(--account-accent) !important;
+  color: var(--account-accent-ink) !important;
+  font-size: .96rem !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  transition: background .18s ease, transform .18s ease, opacity .18s ease;
+}
+.auth-card button[type="submit"]:hover:not(:disabled) {
+  background: #d0ef9f !important;
+  transform: translateY(-1px);
+}
+.auth-card button[type="submit"]:disabled { opacity: .48; cursor: not-allowed; }
+
+.auth-card button:not([type="submit"]) {
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.auth-card a {
+  color: var(--account-accent) !important;
+  text-decoration: none !important;
+  text-underline-offset: 4px;
+}
+.auth-card a:hover { color: #e1f4c7 !important; text-decoration: underline !important; }
+
+.auth-signin .auth-card > button:first-of-type {
+  min-height: 3.1rem;
+  border: 1px solid #354038 !important;
+  border-radius: .82rem !important;
+  background: #f2f4f1 !important;
+  color: #151a16 !important;
+  font-weight: 650;
+}
+.auth-signin .auth-card > button:first-of-type:hover { background: #fff !important; }
+.auth-card input[type="text"][maxlength="1"] {
+  width: clamp(2.55rem, 9vw, 3.3rem);
+  height: clamp(3rem, 10vw, 3.5rem);
+  min-height: 0;
+  padding: 0 !important;
+  border-radius: .8rem !important;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.auth-card input[type="file"] { color: var(--account-muted); }
+.auth-card .text-red-500 { color: #f28c8c !important; }
+.auth-card .text-green-500 { color: #b9e68a !important; }
+.auth-card .text-gray-600 { color: #879189 !important; }
+
+/* Signup: clear form groups and a calmer upload control. */
+.auth-signup .auth-card form > div:first-child { margin-bottom: .25rem; }
+.auth-signup .auth-card form > div:first-child > div > div {
+  border-color: #3a463d !important;
+  border-radius: 1rem !important;
+  background: #0d110f !important;
+}
+.auth-signup .auth-card form > div:first-child > div > div:hover {
+  border-color: #91b96b !important;
+}
+.auth-signup .auth-card form > div:not(:first-child) { row-gap: 1.2rem; }
+.auth-signup .auth-card form > div > div { min-width: 0; }
+
+/* Profile workspace */
+.profile-page .profile-panel {
+  border: 1px solid var(--account-border) !important;
+  border-radius: 1.25rem !important;
+  background: var(--account-surface) !important;
+  box-shadow: 0 18px 55px rgba(0,0,0,.2) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.profile-page .profile-panel h2,
+.profile-page .profile-panel h3 {
+  color: var(--account-text);
+  letter-spacing: -.04em;
+}
+.profile-page .profile-panel nav button {
+  min-height: 3rem;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: .8rem;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.profile-page .profile-panel nav button:hover {
+  background: #1b241d;
+  border-color: #344235;
+}
+.profile-page .profile-panel nav button[class*="bg-gray-800"] {
+  background: #202c20 !important;
+  border-color: #465a3d !important;
+  color: #d8efbd !important;
+}
+.profile-page .profile-panel button { transition: background .18s ease, transform .18s ease; }
+.profile-page .profile-panel button:active { transform: scale(.985); }
+.profile-page .profile-panel input,
+.profile-page .profile-panel textarea { padding: .85rem 1rem !important; }
+
+@media (max-width: 640px) {
+  .auth-card,
+  .auth-signin .auth-card,
+  .auth-reset .auth-card {
+    width: min(calc(100% - 1.25rem), 32rem);
+    margin-top: 6.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 1.05rem !important;
+  }
+  .auth-signup .auth-card {
+    width: min(calc(100% - 1.25rem), 58rem);
+    margin-top: 7rem;
+    padding: 1.25rem;
+  }
+  .auth-card h2 { font-size: 1.8rem !important; }
+  .auth-card form { gap: 1.15rem !important; }
+  .profile-page .profile-panel {
+    border-radius: 1.05rem !important;
+    padding: 1.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-page *, .profile-page * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
 }

@@ -1,90 +1,49 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext } from "react";
+import { authClient } from "../../lib/auth-client.js";
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userName, setUserName] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: session, isPending, refetch } = authClient.useSession();
 
-  const checkAuth = () => {
-    // Check if we are in the browser
-    if (typeof window === "undefined") return false;
+  const user = session?.user || null;
+  const isLoggedIn = Boolean(user);
+  const userName =
+    user?.firstName ||
+    user?.name?.trim()?.split(/\s+/)?.[0] ||
+    "User";
 
-    const token = localStorage.getItem("token");
-    
-    if (!token) {
-      setIsLoggedIn(false);
-      setUserName("");
-      setIsLoading(false);
-      return false;
-    }
+  const logout = async () => {
+    const { error } = await authClient.signOut();
+    if (error) throw error;
 
-    try {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      const isExpired = Date.now() >= payload.exp * 1000;
-      
-      if (isExpired) {
-        setIsLoggedIn(false);
-        setUserName("");
-        localStorage.removeItem("token");
-        localStorage.removeItem("userId");
-        localStorage.removeItem("userData");
-        setIsLoading(false);
-        return false;
-      } else {
-        setIsLoggedIn(true);
-        const userData = localStorage.getItem("userData");
-        if (userData) {
-          const user = JSON.parse(userData);
-          setUserName(user.firstName || "User");
-        }
-        setIsLoading(false);
-        return true;
-      }
-    } catch {
-      setIsLoggedIn(false);
-      setUserName("");
+    if (typeof window !== "undefined") {
       localStorage.removeItem("token");
       localStorage.removeItem("userId");
       localStorage.removeItem("userData");
-      setIsLoading(false);
-      return false;
     }
+    await refetch();
   };
 
-  const login = (token, userData) => {
-    localStorage.setItem("token", token);
-    localStorage.setItem("userData", JSON.stringify(userData));
-    setIsLoggedIn(true);
-    setUserName(userData.firstName);
+  const checkAuth = async () => {
+    const result = await refetch();
+    return Boolean(result?.data?.user);
   };
-
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userData");
-    setIsLoggedIn(false);
-    setUserName("");
-  };
-
-  useEffect(() => {
-    checkAuth();
-    const interval = setInterval(checkAuth, 30000);
-    return () => clearInterval(interval);
-  }, []);
 
   return (
-    <AuthContext.Provider value={{ 
-      isLoggedIn, 
-      userName, 
-      isLoading,
-      checkAuth,
-      login,
-      logout 
-    }}>
+    <AuthContext.Provider
+      value={{
+        isLoggedIn,
+        userName,
+        user,
+        session,
+        isLoading: isPending,
+        checkAuth,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -93,7 +52,7 @@ export const AuthProvider = ({ children }) => {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
+    throw new Error("useAuth must be used within AuthProvider");
   }
   return context;
 };
